@@ -44,7 +44,6 @@ def test_every_score_states_its_basis() -> None:
     # Values set by hand, or fixed by an input chosen to clear the bound, must not read as derived.
     for key in (
         ("H02-strong-uv-rg", "CRAB_CHERENKOV_1P4PEV"),
-        ("H05-domain-wall", "NET_CHIRAL_INDEX"),
         ("H06-smg-gap", "EW_OBLIQUE_S"),
         ("H06-smg-gap", "Z_POLE_N_NU"),
         ("H06-smg-gap", "NET_CHIRAL_INDEX"),
@@ -52,6 +51,9 @@ def test_every_score_states_its_basis() -> None:
         assert basis[key] == "assumed", key
     assert all(b == "reference" for (m, _), b in basis.items() if m in ("H03-einstein-gr", "H04-spin2-gr"))
     assert all(r.basis_note for r in results if r.basis == "assumed")
+    index = next(r for r in results if (r.model_id, r.bound_id) == ("H05-domain-wall", "NET_CHIRAL_INDEX"))
+    assert index.basis == "derived"
+    assert "2+1D" in index.basis_note
 
 
 def test_matrix_reports_basis_and_mirror_generation_count() -> None:

@@ -32,8 +32,14 @@ The residual overlap splitting between the two walls decays exponentially with $
 $N_5 = 36$ for $m_0 = 0.8$, $r = 1.0$). Bulk gauge invariance requires the bulk Chern-Simons anomaly inflow to match
 the boundary chiral gauge anomaly, so exact cancellation of $|\operatorname{Tr}[Y^3]| = 0$ across a Standard Model
 generation (`workbench/fermions.py::check_u1y_cubic_anomaly`) remains mandatory (`H05-domain-wall` passes
-`CHIRAL_GAUGE_ANOMALY_U1Y3`). Its `NET_CHIRAL_INDEX` pass uses the index of $1$ expected from Kaplan's construction; the
-code does not yet calculate that index from the spectrum.
+`CHIRAL_GAUGE_ANOMALY_U1Y3`).
+
+`workbench/fermions.py::domain_wall_chiral_index` calculates the `NET_CHIRAL_INDEX` value in two independent ways: from
+the chirality of the zero modes on one wall, and from the difference in bulk Chern number across it. Both give $+1$ for
+this kink, and the opposite wall carries $-1$, so the closed system still has zero net chirality as Nielsen-Ninomiya
+requires. The controls behave as expected: no kink gives $0$, a reversed kink gives $-1$, and a mass beyond every
+topological window gives $0$. The calculation uses a $2+1$D bulk with a $1+1$D wall and free fermions. It illustrates
+Kaplan's mechanism but does not calculate the $4+1$D case or include dynamical gauge fields.
 
 ## 3. Mirror Fermions Versus Symmetric Mass Generation
 

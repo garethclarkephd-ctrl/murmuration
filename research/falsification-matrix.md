@@ -32,7 +32,7 @@ Generated automatically by `py -m workbench score --write-matrix`. Do not edit b
 | `H04-spin2-gr` | `GW170817_SPEED` | `0.000e+00` | `3.000e-15` | pass | reference | 0.000e+00 <= 3.000e-15 (0.00e+00x limit) |
 | `H05-naive-lattice` | `NET_CHIRAL_INDEX` | `0.000e+00` | `1.000e+00` | fail | derived | 0.000e+00 < 1.000e+00 (0.00e+00x limit) |
 | `H05-naive-lattice` | `CHIRAL_GAUGE_ANOMALY_U1Y3` | `2.220e-16` | `1.000e-12` | pass | derived | 2.220e-16 <= 1.000e-12 (2.22e-04x limit) |
-| `H05-domain-wall` | `NET_CHIRAL_INDEX` | `1.000e+00` | `1.000e+00` | pass | assumed | 1.000e+00 >= 1.000e+00 (1.00e+00x limit) |
+| `H05-domain-wall` | `NET_CHIRAL_INDEX` | `1.000e+00` | `1.000e+00` | pass | derived | 1.000e+00 >= 1.000e+00 (1.00e+00x limit) |
 | `H05-domain-wall` | `CHIRAL_GAUGE_ANOMALY_U1Y3` | `2.220e-16` | `1.000e-12` | pass | derived | 2.220e-16 <= 1.000e-12 (2.22e-04x limit) |
 | `H06-yukawa-mirror` | `EW_OBLIQUE_S` | `6.366e-01` | `1.800e-01` | fail | derived | 6.366e-01 > 1.800e-01 (3.54e+00x limit) |
 | `H06-yukawa-mirror` | `Z_POLE_N_NU` | `3.000e+00` | `2.500e-02` | fail | assumed | 3.000e+00 > 2.500e-02 (1.20e+02x limit) |
@@ -46,11 +46,14 @@ Assumed values:
 - `H01-asymmetric-gut` / `GRB_LIV_N1_CONSERVATIVE`: the linear dispersion scale is set equal to the chosen 1e16 GeV cutoff.
 - `H02-strong-uv-rg` / `LEP_SYNCHROTRON`: gamma = 1.5 is chosen above the required threshold; no fixed point is calculated.
 - `H02-strong-uv-rg` / `CRAB_CHERENKOV_1P4PEV`: gamma = 1.5 is chosen above the required threshold; no fixed point is calculated.
-- `H05-domain-wall` / `NET_CHIRAL_INDEX`: the spectrum and wall localisation are solved, but the index of 1 is set by hand.
 - `H06-yukawa-mirror` / `Z_POLE_N_NU`: one light mirror neutrino is assumed for each of three mirror generations.
 - `H06-smg-gap` / `EW_OBLIQUE_S`: zero is set by hand; the threshold model does not calculate Delta S.
 - `H06-smg-gap` / `Z_POLE_N_NU`: zero is set by hand; the threshold model does not calculate Delta N_nu.
 - `H06-smg-gap` / `NET_CHIRAL_INDEX`: the index of 1 is set by hand.
+
+Limits on derived values:
+
+- `H05-domain-wall` / `NET_CHIRAL_INDEX`: calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated.
 
 Minimum anomalous dimension to suppress $\delta_{\text{UV}} = 0.1$ below `CRAB_CHERENKOV_1P4PEV` ($6.66 \times 10^{-20}$) from $E_{\text{Pl}}$ to $1.4\text{ PeV}$: $\gamma \ge 1.4046$ (compared against weak one-loop QED $\gamma_{\text{QED}} = 0.00619$).
 

@@ -20,12 +20,14 @@ mass kink $m(s) = \pm m_0$ ($0 < m_0 < 2 r$) isolates a single exponentially loc
    dimensions and net chirality `0` on the naive 1D lattice (`NET_CHIRAL_INDEX` requires $\ge 1.0$).
 2. **Domain-wall zero-mode decoupling (`workbench/fermions.py::kaplan_domain_wall_spectrum`):** verify exponential
    suppression of wall-antiwall splitting below $10^{-4}$ by $N_5 = 36$ and spatial peak-to-bulk localization $> 5$.
-3. **Hypercharge anomaly cancellation (`workbench/fermions.py::check_u1y_cubic_anomaly`):** verify
+3. **Chiral index (`workbench/fermions.py::domain_wall_chiral_index`):** verify that the zero-mode chirality on one wall
+   equals the bulk Chern-number difference, with controls for no kink, a reversed kink and masses outside the window.
+4. **Hypercharge anomaly cancellation (`workbench/fermions.py::check_u1y_cubic_anomaly`):** verify
    $|\operatorname{Tr}[Y^3]| \le 10^{-12}$ for one Standard Model left-handed Weyl generation.
 
 ## 3. Pass/Fail Interpretation
 
 `H05-naive-lattice` fails `NET_CHIRAL_INDEX`, confirming the Nielsen-Ninomiya obstruction. `H05-domain-wall` passes both
 `NET_CHIRAL_INDEX` and `CHIRAL_GAUGE_ANOMALY_U1Y3`, consistent with higher-dimensional anomaly inflow as a
-route to low-energy chiral gauge fermions. The `NET_CHIRAL_INDEX` pass is assumed: the code solves the wall spectrum but
-sets the index of $1$ by hand.
+route to low-energy chiral gauge fermions. The index is calculated in a
+2+1D bulk with a 1+1D wall and free fermions, not in the full 4+1D construction.

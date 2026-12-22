@@ -8,6 +8,7 @@ from workbench.fermions import (
     MIRROR_DOUBLETS_PER_GENERATION,
     check_u1y_cubic_anomaly,
     count_naive_doublers,
+    domain_wall_chiral_index,
     evaluate_yukawa_mirror_oblique_s,
     kaplan_domain_wall_spectrum,
     naive_dirac_dispersion,
@@ -37,6 +38,27 @@ def test_kaplan_domain_wall_exponential_splitting_and_localization() -> None:
     assert large.zero_mode_splitting < 1e-4
     assert large.wall_localization_ratio > 5.0
     assert large.single_wall_chiral_index == 1
+    assert kaplan_domain_wall_spectrum(k_perp=0.0, n_fifth=26).single_wall_chiral_index == 1
+
+
+@pytest.mark.parametrize(
+    ("m_first", "m_second", "expected"),
+    [
+        (-0.8, 0.8, 1),    # kink inside the topological window
+        (0.8, -0.8, -1),   # reversed kink flips the chirality
+        (0.8, 0.8, 0),     # no kink, trivial bulk
+        (-0.8, -0.8, 0),   # no kink, topological bulk
+        (-3.2, 0.8, -1),   # next window: only the k = pi doubler pair survives, with opposite sign
+        (-5.0, 0.8, 0),    # mass beyond every window
+    ],
+)
+def test_domain_wall_index_matches_bulk_topology(m_first: float, m_second: float, expected: int) -> None:
+    res = domain_wall_chiral_index(m_first, m_second, n_fifth=24, wilson_r=1.0)
+    assert res.boundary_index == expected
+    assert res.bulk_index == expected
+    assert abs(res.boundary_index_raw - expected) < 1e-2
+    # The opposite wall carries the opposite chirality, so the closed system still obeys Nielsen-Ninomiya.
+    assert abs(res.boundary_index_raw + res.antiwall_index_raw) < 1e-9
 
 
 def test_fermions_invalid_inputs_raise() -> None:
@@ -51,6 +73,10 @@ def test_fermions_invalid_inputs_raise() -> None:
         kaplan_domain_wall_spectrum(0.0, n_fifth=16, m0=2.2, wilson_r=1.0)
     with pytest.raises(ValueError):
         smg_fidkowski_kitaev_gap(-0.1)
+    with pytest.raises(ValueError):
+        domain_wall_chiral_index(-0.8, 0.8, n_fifth=10)
+    with pytest.raises(ValueError, match="not resolved"):
+        domain_wall_chiral_index(-0.02, 0.02, n_fifth=24)
     with pytest.raises(ValueError):
         evaluate_yukawa_mirror_oblique_s(-1)
 

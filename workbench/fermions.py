@@ -35,6 +35,16 @@ class DomainWallResult:
 
 
 @dataclass(frozen=True)
+class ChiralIndexResult:
+    """Signed chiral index of one domain wall, from its zero modes and from the bulk topology."""
+
+    boundary_index: int
+    boundary_index_raw: float
+    antiwall_index_raw: float
+    bulk_index: int
+
+
+@dataclass(frozen=True)
 class SmgDecouplingResult:
     """Effective symmetric mass generation gap and electroweak oblique summary."""
 
@@ -86,6 +96,87 @@ def naive_dirac_dispersion(
     )
 
 
+_SIGMA_X = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=complex)
+_SIGMA_Y = np.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=complex)
+_SIGMA_Z = np.array([[1.0, 0.0], [0.0, -1.0]], dtype=complex)
+
+
+def _domain_wall_hamiltonian(
+    k_perp: float, n_fifth: int, m_first: float, m_second: float, wilson_r: float
+) -> np.ndarray:
+    """Build the periodic 2+1D Wilson-Dirac Hamiltonian with mass m_first on s < N/2 and m_second elsewhere."""
+    ham = np.zeros((2 * n_fifth, 2 * n_fifth), dtype=complex)
+    hop_forward = -0.5 * (wilson_r * _SIGMA_Z + 1.0j * _SIGMA_Y)
+    hop_backward = hop_forward.conj().T
+    for s in range(n_fifth):
+        m_s = m_first if s < n_fifth // 2 else m_second
+        i0, i1 = 2 * s, 2 * s + 2
+        ham[i0:i1, i0:i1] += math.sin(k_perp) * _SIGMA_X + (m_s + wilson_r * (2.0 - math.cos(k_perp))) * _SIGMA_Z
+        s_next = (s + 1) % n_fifth
+        j0, j1 = 2 * s_next, 2 * s_next + 2
+        ham[i0:i1, j0:j1] += hop_forward
+        ham[j0:j1, i0:i1] += hop_backward
+    return ham
+
+
+def wilson_dirac_chern_number(mass: float, wilson_r: float = 1.0, n_grid: int = 24) -> int:
+    """Return the lower-band lattice Chern number of the uniform bulk (Fukui-Hatsugai-Suzuki link method)."""
+    # The half-step offset keeps the grid off the high-symmetry momenta.
+    q = 2.0 * math.pi * (np.arange(n_grid) + 0.5) / n_grid
+    ka, kb = np.meshgrid(q, q, indexing="ij")
+    mass_term = mass + wilson_r * (2.0 - np.cos(ka) - np.cos(kb))
+    ham = (
+        np.sin(ka)[..., None, None] * _SIGMA_X
+        + np.sin(kb)[..., None, None] * _SIGMA_Y
+        + mass_term[..., None, None] * _SIGMA_Z
+    )
+    lower = np.linalg.eigh(ham)[1][..., 0]
+    link_a = np.sum(lower.conj() * np.roll(lower, -1, axis=0), axis=-1)
+    link_b = np.sum(lower.conj() * np.roll(lower, -1, axis=1), axis=-1)
+    plaquette = link_a * np.roll(link_b, -1, axis=0) * np.roll(link_a, -1, axis=1).conj() * link_b.conj()
+    return int(round(float(np.angle(plaquette).sum()) / (2.0 * math.pi)))
+
+
+def domain_wall_chiral_index(
+    m_first: float,
+    m_second: float,
+    n_fifth: int = 24,
+    wilson_r: float = 1.0,
+    zero_tol: float = 0.05,
+) -> ChiralIndexResult:
+    """Calculate the signed chiral index on the s = 0 wall from its zero modes and, separately, from the bulk.
+
+    sigma_x anticommutes with every other term, so H^2 = sin(k)^2 + (rest)^2 and zero modes exist only at k = 0 and
+    k = pi. There each mode moves with velocity cos(k) * <sigma_x>, which is its chirality on the 1+1D wall.
+    """
+    if n_fifth < 12 or n_fifth % 4 != 0:
+        raise ValueError(f"n_fifth must be a multiple of 4 and >= 12, got {n_fifth}")
+    if wilson_r <= 0.0:
+        raise ValueError(f"wilson_r must be positive, got {wilson_r}")
+
+    sites = np.arange(n_fifth) + 0.5
+    near_wall = np.repeat(np.minimum(sites, n_fifth - sites) < n_fifth / 4, 2)
+    chirality = np.kron(np.eye(n_fifth), _SIGMA_X)
+    wall = antiwall = 0.0
+    for k, velocity_sign in ((0.0, 1.0), (math.pi, -1.0)):
+        evals, evecs = np.linalg.eigh(_domain_wall_hamiltonian(k, n_fifth, m_first, m_second, wilson_r))
+        modes = evecs[:, np.abs(evals) < zero_tol]
+        # Summing over the whole near-zero subspace is independent of how the two walls' modes mix.
+        density = np.sum(modes.conj() * (chirality @ modes), axis=1).real
+        wall += velocity_sign * float(density[near_wall].sum())
+        antiwall += velocity_sign * float(density[~near_wall].sum())
+
+    bulk_index = wilson_dirac_chern_number(m_first, wilson_r) - wilson_dirac_chern_number(m_second, wilson_r)
+    if abs(wall - bulk_index) > 0.25:
+        raise ValueError(f"index not resolved (wall {wall:.3f}, bulk {bulk_index}); increase n_fifth or the bulk gap")
+    return ChiralIndexResult(
+        boundary_index=int(round(wall)),
+        boundary_index_raw=wall,
+        antiwall_index_raw=antiwall,
+        bulk_index=bulk_index,
+    )
+
+
 def kaplan_domain_wall_spectrum(
     k_perp: float,
     n_fifth: int = 24,
@@ -100,25 +191,10 @@ def kaplan_domain_wall_spectrum(
     if m0 <= 0.0 or m0 >= 2.0 * wilson_r:
         raise ValueError(f"m0 must lie in topological window (0, 2*wilson_r), got {m0}")
 
-    sigma_x = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=complex)
-    sigma_y = np.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=complex)
-    sigma_z = np.array([[1.0, 0.0], [0.0, -1.0]], dtype=complex)
-
     half = n_fifth // 2
-    ham = np.zeros((2 * n_fifth, 2 * n_fifth), dtype=complex)
-    hop_forward = -0.5 * (wilson_r * sigma_z + 1.0j * sigma_y)
-    hop_backward = hop_forward.conj().T
-
-    for s in range(n_fifth):
-        m_s = -m0 if s < half else m0
-        onsite = math.sin(k_perp) * sigma_x + (m_s + wilson_r * (2.0 - math.cos(k_perp))) * sigma_z
-        i0, i1 = 2 * s, 2 * s + 2
-        ham[i0:i1, i0:i1] += onsite
-
-        s_next = (s + 1) % n_fifth
-        j0, j1 = 2 * s_next, 2 * s_next + 2
-        ham[i0:i1, j0:j1] += hop_forward
-        ham[j0:j1, i0:i1] += hop_backward
+    ham = _domain_wall_hamiltonian(k_perp, n_fifth, -m0, m0, wilson_r)
+    # The index needs a multiple of 4 sites, and enough of them to separate the two walls.
+    index = domain_wall_chiral_index(-m0, m0, n_fifth=max(24, n_fifth + n_fifth % 4), wilson_r=wilson_r)
 
     evals, evecs = np.linalg.eigh(ham)
     order = np.argsort(np.abs(evals))
@@ -134,7 +210,7 @@ def kaplan_domain_wall_spectrum(
         eigenvalues=evals,
         zero_mode_splitting=splitting,
         wall_localization_ratio=localization_ratio,
-        single_wall_chiral_index=1,
+        single_wall_chiral_index=index.boundary_index,
         density_profile=density,
     )
 

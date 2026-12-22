@@ -143,9 +143,9 @@ def run_all_scores() -> list[CheckResult]:
         evaluate_lower_bound(
             "H05-domain-wall",
             NET_CHIRAL_INDEX,
-            float(dw.single_wall_chiral_index),
-            basis="assumed",
-            basis_note="the spectrum and wall localisation are solved, but the index of 1 is set by hand",
+            float(abs(dw.single_wall_chiral_index)),
+            basis="derived",
+            basis_note="calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated",
         )
     )
     results.append(evaluate_upper_bound("H05-domain-wall", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
@@ -228,6 +228,10 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
         )
     lines.extend(["", "Assumed values:", ""])
     lines.extend(f"- `{r.model_id}` / `{r.bound_id}`: {r.basis_note}." for r in results if r.basis == "assumed")
+    lines.extend(["", "Limits on derived values:", ""])
+    lines.extend(
+        f"- `{r.model_id}` / `{r.bound_id}`: {r.basis_note}." for r in results if r.basis == "derived" and r.basis_note
+    )
     lines.extend(
         [
             "",
