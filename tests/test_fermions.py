@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from workbench.fermions import (
+    MIRROR_DOUBLETS_PER_GENERATION,
     check_u1y_cubic_anomaly,
     count_naive_doublers,
     evaluate_yukawa_mirror_oblique_s,
@@ -69,6 +70,12 @@ def test_smg_gap_and_yukawa_mirror_oblique_s() -> None:
     s_mirror = evaluate_yukawa_mirror_oblique_s(n_doublets=12)
     assert math.isclose(s_mirror, 12.0 / (6.0 * math.pi), rel_tol=1e-12)
     assert s_mirror > 0.18
+
+    # One generation is N_c = 3 quark doublets plus one lepton doublet, so 12 doublets is three.
+    assert MIRROR_DOUBLETS_PER_GENERATION == 4
+    s_one = evaluate_yukawa_mirror_oblique_s(n_doublets=MIRROR_DOUBLETS_PER_GENERATION)
+    assert math.isclose(3.0 * s_one, s_mirror, rel_tol=1e-12)
+    assert s_one > 0.18
 
 
 def test_standard_model_u1y_cubic_anomaly_cancels() -> None:

@@ -21,7 +21,7 @@ any emergent-substrate proposal must clear to reproduce observed particle physic
 
 ## Current Status and Key Findings
 
-All three walls (`H01`–`H06`) are implemented, tested (`30/30` `pytest` checks), and scored in
+All three walls (`H01`–`H06`) are implemented, tested (`32/32` `pytest` checks), and scored in
 [research/falsification-matrix.md](research/falsification-matrix.md):
 
 - **Wall 1 (`H01`, `H02`):** Inversion-symmetric lattices suppress linear ($n=1$) Lorentz violation, while weak one-loop
@@ -30,9 +30,12 @@ All three walls (`H01`–`H06`) are implemented, tested (`30/30` `pytest` checks
 - **Wall 2 (`H03`, `H04`):** Static acoustic metrics ($\gamma_{\text{PPN}} = 0$) predict half of general-relativistic
   solar light deflection ($0.8756\text{ arcsec}$ vs $1.7512\text{ arcsec}$) and fail `CASSINI_PPN_GAMMA` by
   $4.35 \times 10^4\times$; BEC phonon backreaction lacks the two transverse-traceless spin-2 modes required by LIGO/Virgo.
-- **Wall 3 (`H05`, `H06`):** Naive local Dirac lattices yield zero net chirality; one Yukawa-coupled mirror generation
-  violates `EW_OBLIQUE_S` ($\Delta S = 0.6366 > 0.18$), whereas 4+1D domain walls and above-threshold SMG ($g > g_c$)
-  clear both anomaly and electroweak gates.
+- **Wall 3 (`H05`, `H06`):** Naive local Dirac lattices yield zero net chirality; three Yukawa-coupled mirror
+  generations violate `EW_OBLIQUE_S` ($\Delta S = 0.6366 > 0.18$; one alone gives $0.2122$). The 4+1D domain-wall chiral
+  index and the electroweak passes for above-threshold SMG ($g > g_c$) are assumed inputs, not calculated results.
+
+The matrix labels every scored value `derived`, `assumed` or `reference`. An `assumed` pass shows what a model would
+need, not that it achieves it.
 
 ## Quick Start
 

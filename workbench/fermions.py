@@ -6,6 +6,9 @@ from typing import Sequence
 
 import numpy as np
 
+# Left-handed electroweak doublets per generation: N_c = 3 quark doublets plus one lepton doublet.
+MIRROR_DOUBLETS_PER_GENERATION: int = 4
+
 
 @dataclass(frozen=True)
 class DoublerSpectrumResult:
@@ -171,7 +174,10 @@ def smg_fidkowski_kitaev_gap(
 
 
 def evaluate_yukawa_mirror_oblique_s(n_doublets: int = 12) -> float:
-    """Return Peskin-Takeuchi Delta S = n_doublets / (6*pi) for chiral Yukawa mirror doublets."""
+    """Return Peskin-Takeuchi Delta S = n_doublets / (6*pi) for chiral Yukawa mirror doublets.
+
+    The default of 12 doublets mirrors all three Standard Model generations.
+    """
     if n_doublets < 0:
         raise ValueError(f"n_doublets must be non-negative, got {n_doublets}")
     return float(n_doublets) / (6.0 * math.pi)

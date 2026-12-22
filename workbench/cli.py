@@ -33,6 +33,7 @@ from workbench.bounds import (
     evaluate_upper_bound,
 )
 from workbench.fermions import (
+    MIRROR_DOUBLETS_PER_GENERATION,
     check_u1y_cubic_anomaly,
     evaluate_yukawa_mirror_oblique_s,
     kaplan_domain_wall_spectrum,
@@ -65,58 +66,130 @@ def run_all_scores() -> list[CheckResult]:
     # H01-symmetric-planck: inversion-symmetric lattice at a = l_Pl kills linear n=1 LIV
     # and gives quadratic scale E_QG,2 = sqrt(24) * E_Pl from 1 - (k*a)^2 / 24.
     e_qg2_planck = math.sqrt(24.0) * E_PL_GEV
-    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1, math.inf))
-    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1_CONSERVATIVE, math.inf))
-    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N2, e_qg2_planck))
+    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1, math.inf, basis="derived"))
+    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1_CONSERVATIVE, math.inf, basis="derived"))
+    results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N2, e_qg2_planck, basis="derived"))
 
     # H01-asymmetric-gut: parity-broken lattice at a = 1 / (1e16 GeV) produces linear n=1 LIV.
-    results.append(evaluate_lower_bound("H01-asymmetric-gut", GRB_LIV_N1, 1.0e16))
-    results.append(evaluate_lower_bound("H01-asymmetric-gut", GRB_LIV_N1_CONSERVATIVE, 1.0e16))
+    results.append(
+        evaluate_lower_bound(
+            "H01-asymmetric-gut",
+            GRB_LIV_N1,
+            1.0e16,
+            basis="assumed",
+            basis_note="the linear dispersion scale is set equal to the chosen 1e16 GeV cutoff",
+        )
+    )
+    results.append(
+        evaluate_lower_bound(
+            "H01-asymmetric-gut",
+            GRB_LIV_N1_CONSERVATIVE,
+            1.0e16,
+            basis="assumed",
+            basis_note="the linear dispersion scale is set equal to the chosen 1e16 GeV cutoff",
+        )
+    )
 
     # H02-weak-qed-rg: bare UV velocity split delta_UV = 0.1 run under weak one-loop QED.
     delta_lep_qed = evolve_speed_split(0.1, mu_ir=100.0, lambda_uv=E_PL_GEV, gamma=GAMMA_QED)
     delta_crab_qed = evolve_speed_split(0.1, mu_ir=1.4e6, lambda_uv=E_PL_GEV, gamma=GAMMA_QED)
-    results.append(evaluate_upper_bound("H02-weak-qed-rg", LEP_SYNCHROTRON, delta_lep_qed))
-    results.append(evaluate_upper_bound("H02-weak-qed-rg", CRAB_CHERENKOV_1P4PEV, delta_crab_qed))
+    results.append(evaluate_upper_bound("H02-weak-qed-rg", LEP_SYNCHROTRON, delta_lep_qed, basis="derived"))
+    results.append(evaluate_upper_bound("H02-weak-qed-rg", CRAB_CHERENKOV_1P4PEV, delta_crab_qed, basis="derived"))
 
     # H02-strong-uv-rg: same UV split delta_UV = 0.1 run with strong UV anomalous dimension gamma = 1.5.
     delta_lep_strong = evolve_speed_split(0.1, mu_ir=100.0, lambda_uv=E_PL_GEV, gamma=1.5)
     delta_crab_strong = evolve_speed_split(0.1, mu_ir=1.4e6, lambda_uv=E_PL_GEV, gamma=1.5)
-    results.append(evaluate_upper_bound("H02-strong-uv-rg", LEP_SYNCHROTRON, delta_lep_strong))
-    results.append(evaluate_upper_bound("H02-strong-uv-rg", CRAB_CHERENKOV_1P4PEV, delta_crab_strong))
+    results.append(
+        evaluate_upper_bound(
+            "H02-strong-uv-rg",
+            LEP_SYNCHROTRON,
+            delta_lep_strong,
+            basis="assumed",
+            basis_note="gamma = 1.5 is chosen above the required threshold; no fixed point is calculated",
+        )
+    )
+    results.append(
+        evaluate_upper_bound(
+            "H02-strong-uv-rg",
+            CRAB_CHERENKOV_1P4PEV,
+            delta_crab_strong,
+            basis="assumed",
+            basis_note="gamma = 1.5 is chosen above the required threshold; no fixed point is calculated",
+        )
+    )
 
     # H03: PPN spatial-curvature parameter |gamma_PPN - 1| vs Cassini and VLBI solar deflection.
-    results.append(evaluate_upper_bound("H03-static-acoustic", CASSINI_PPN_GAMMA, abs(0.0 - 1.0)))
-    results.append(evaluate_upper_bound("H03-static-acoustic", VLBI_SOLAR_DEFLECTION, abs(0.0 - 1.0)))
-    results.append(evaluate_upper_bound("H03-nordstrom-scalar", CASSINI_PPN_GAMMA, abs(-1.0 - 1.0)))
-    results.append(evaluate_upper_bound("H03-nordstrom-scalar", VLBI_SOLAR_DEFLECTION, abs(-1.0 - 1.0)))
-    results.append(evaluate_upper_bound("H03-einstein-gr", CASSINI_PPN_GAMMA, abs(1.0 - 1.0)))
-    results.append(evaluate_upper_bound("H03-einstein-gr", VLBI_SOLAR_DEFLECTION, abs(1.0 - 1.0)))
+    results.append(evaluate_upper_bound("H03-static-acoustic", CASSINI_PPN_GAMMA, abs(0.0 - 1.0), basis="derived"))
+    results.append(evaluate_upper_bound("H03-static-acoustic", VLBI_SOLAR_DEFLECTION, abs(0.0 - 1.0), basis="derived"))
+    results.append(evaluate_upper_bound("H03-nordstrom-scalar", CASSINI_PPN_GAMMA, abs(-1.0 - 1.0), basis="derived"))
+    results.append(evaluate_upper_bound("H03-nordstrom-scalar", VLBI_SOLAR_DEFLECTION, abs(-1.0 - 1.0), basis="derived"))
+    results.append(evaluate_upper_bound("H03-einstein-gr", CASSINI_PPN_GAMMA, abs(1.0 - 1.0), basis="reference"))
+    results.append(evaluate_upper_bound("H03-einstein-gr", VLBI_SOLAR_DEFLECTION, abs(1.0 - 1.0), basis="reference"))
 
     # H04: Fluid/BEC scalar backreaction vs spin-2 tensor polarizations and GW170817 speed.
-    results.append(evaluate_lower_bound("H04-scalar-bec-backreaction", GW_TENSOR_POLARIZATIONS, 0.0))
+    results.append(evaluate_lower_bound("H04-scalar-bec-backreaction", GW_TENSOR_POLARIZATIONS, 0.0, basis="derived"))
     results.append(evaluate_upper_bound("H04-scalar-bec-backreaction", GW170817_SPEED, None))
-    results.append(evaluate_lower_bound("H04-spin2-gr", GW_TENSOR_POLARIZATIONS, 2.0))
-    results.append(evaluate_upper_bound("H04-spin2-gr", GW170817_SPEED, 0.0))
+    results.append(evaluate_lower_bound("H04-spin2-gr", GW_TENSOR_POLARIZATIONS, 2.0, basis="reference"))
+    results.append(evaluate_upper_bound("H04-spin2-gr", GW170817_SPEED, 0.0, basis="reference"))
 
     # H05: Nielsen-Ninomiya lattice doubling vs Kaplan domain-wall chiral boundary mode.
     sm_gen = [(6, 1.0 / 6.0), (3, -2.0 / 3.0), (3, 1.0 / 3.0), (2, -0.5), (1, 1.0)]
     sm_anomaly = check_u1y_cubic_anomaly(sm_gen)
     naive = naive_dirac_dispersion(np.linspace(-math.pi, math.pi, 101))
     dw = kaplan_domain_wall_spectrum(k_perp=0.0, n_fifth=24, m0=0.8, wilson_r=1.0)
-    results.append(evaluate_lower_bound("H05-naive-lattice", NET_CHIRAL_INDEX, float(naive.net_chirality)))
-    results.append(evaluate_upper_bound("H05-naive-lattice", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly))
-    results.append(evaluate_lower_bound("H05-domain-wall", NET_CHIRAL_INDEX, float(dw.single_wall_chiral_index)))
-    results.append(evaluate_upper_bound("H05-domain-wall", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly))
+    results.append(evaluate_lower_bound("H05-naive-lattice", NET_CHIRAL_INDEX, float(naive.net_chirality), basis="derived"))
+    results.append(evaluate_upper_bound("H05-naive-lattice", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
+    results.append(
+        evaluate_lower_bound(
+            "H05-domain-wall",
+            NET_CHIRAL_INDEX,
+            float(dw.single_wall_chiral_index),
+            basis="assumed",
+            basis_note="the spectrum and wall localisation are solved, but the index of 1 is set by hand",
+        )
+    )
+    results.append(evaluate_upper_bound("H05-domain-wall", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
 
     # H06: Electroweak Yukawa mirror fermions vs Symmetric Mass Generation (SMG).
-    s_mirror = evaluate_yukawa_mirror_oblique_s(n_doublets=12)
+    s_mirror = evaluate_yukawa_mirror_oblique_s(n_doublets=3 * MIRROR_DOUBLETS_PER_GENERATION)
     smg = smg_fidkowski_kitaev_gap(coupling_g=1.8, critical_g=1.0, n_flavors=8)
-    results.append(evaluate_upper_bound("H06-yukawa-mirror", EW_OBLIQUE_S, s_mirror))
-    results.append(evaluate_upper_bound("H06-yukawa-mirror", Z_POLE_N_NU, 3.0))
-    results.append(evaluate_upper_bound("H06-smg-gap", EW_OBLIQUE_S, smg.delta_oblique_s))
-    results.append(evaluate_upper_bound("H06-smg-gap", Z_POLE_N_NU, smg.delta_n_nu))
-    results.append(evaluate_lower_bound("H06-smg-gap", NET_CHIRAL_INDEX, 1.0))
+    results.append(evaluate_upper_bound("H06-yukawa-mirror", EW_OBLIQUE_S, s_mirror, basis="derived"))
+    results.append(
+        evaluate_upper_bound(
+            "H06-yukawa-mirror",
+            Z_POLE_N_NU,
+            3.0,
+            basis="assumed",
+            basis_note="one light mirror neutrino is assumed for each of three mirror generations",
+        )
+    )
+    results.append(
+        evaluate_upper_bound(
+            "H06-smg-gap",
+            EW_OBLIQUE_S,
+            smg.delta_oblique_s,
+            basis="assumed",
+            basis_note="zero is set by hand; the threshold model does not calculate Delta S",
+        )
+    )
+    results.append(
+        evaluate_upper_bound(
+            "H06-smg-gap",
+            Z_POLE_N_NU,
+            smg.delta_n_nu,
+            basis="assumed",
+            basis_note="zero is set by hand; the threshold model does not calculate Delta N_nu",
+        )
+    )
+    results.append(
+        evaluate_lower_bound(
+            "H06-smg-gap",
+            NET_CHIRAL_INDEX,
+            1.0,
+            basis="assumed",
+            basis_note="the index of 1 is set by hand",
+        )
+    )
 
     return results
 
@@ -139,14 +212,22 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
         "",
         "Generated automatically by `py -m workbench score --write-matrix`. Do not edit by hand.",
         "",
-        "| Model | Bound | Predicted | Limit | Status | Summary |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "**Basis** says where each value comes from. `derived`: follows from the model's stated equations and inputs, by "
+        "code or a textbook analytic result. `assumed`: set by hand, or fixed by an input chosen rather than calculated, "
+        "so a pass shows what the model would need, not that it achieves it. `reference`: general relativity, included "
+        "as a control.",
+        "",
+        "| Model | Bound | Predicted | Limit | Status | Basis | Summary |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in results:
         pred_str = "open" if r.predicted is None else ("inf" if math.isinf(r.predicted) else f"{r.predicted:.3e}")
         lines.append(
-            f"| `{r.model_id}` | `{r.bound_id}` | `{pred_str}` | `{r.limit:.3e}` | {r.status} | {r.summary} |"
+            f"| `{r.model_id}` | `{r.bound_id}` | `{pred_str}` | `{r.limit:.3e}` | {r.status} | "
+            f"{r.basis or 'n/a'} | {r.summary} |"
         )
+    lines.extend(["", "Assumed values:", ""])
+    lines.extend(f"- `{r.model_id}` / `{r.bound_id}`: {r.basis_note}." for r in results if r.basis == "assumed")
     lines.extend(
         [
             "",
@@ -161,10 +242,11 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
             f"and conformal Nordström gravity ($\\gamma_{{\\text{{PPN}}}} = -1$) gives "
             f"${ppn_light_deflection_arcsec(-1.0):.4f}\\text{{ arcsec}}$.",
             "",
-            f"Wall 3 mirror-fermion decoupling: one Yukawa mirror generation gives $\\Delta S = "
-            f"{evaluate_yukawa_mirror_oblique_s(12):.4f}$ (versus `EW_OBLIQUE_S` $\\le {EW_OBLIQUE_S.limit_value:.2f}$), "
-            f"whereas strong-coupling SMG ($g = 1.8\\,g_c$) opens a mirror gap without electroweak breaking "
-            f"($\\Delta S = 0.0$).",
+            f"Wall 3 mirror-fermion decoupling: three Yukawa mirror generations (12 doublets) give $\\Delta S = "
+            f"{evaluate_yukawa_mirror_oblique_s(12):.4f}$ (versus `EW_OBLIQUE_S` $\\le {EW_OBLIQUE_S.limit_value:.2f}$); "
+            f"one generation alone gives ${evaluate_yukawa_mirror_oblique_s(MIRROR_DOUBLETS_PER_GENERATION):.4f}$ "
+            f"and also fails. The SMG threshold model opens a mirror gap at $g = 1.8\\,g_c$ and assumes "
+            f"$\\Delta S = 0$.",
             "",
         ]
     )

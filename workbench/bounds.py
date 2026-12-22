@@ -5,6 +5,12 @@ from typing import Literal
 
 Status = Literal["pass", "fail", "open"]
 
+# Where a scored value comes from:
+#   derived   - follows from the model's stated equations and inputs, by code or a textbook analytic result
+#   assumed   - set by hand, or fixed by an input chosen rather than calculated
+#   reference - benchmark theory (general relativity) included as a control
+Basis = Literal["derived", "assumed", "reference"]
+
 # CODATA / PDG / IAU physical constants in GeV, SI metres, and dimensionless units.
 M_E_GEV: float = 0.51099895e-3
 E_PL_GEV: float = 1.22089e19
@@ -36,6 +42,8 @@ class CheckResult:
     ratio: float | None
     status: Status
     summary: str
+    basis: Basis | None = None
+    basis_note: str = ""
 
 
 def vacuum_cherenkov_bound(electron_energy_gev: float) -> float:
@@ -167,6 +175,8 @@ def evaluate_upper_bound(
     model_id: str,
     bound: EmpiricalBound,
     predicted: float | None,
+    basis: Basis | None = None,
+    basis_note: str = "",
 ) -> CheckResult:
     """Score a prediction against an upper experimental bound (predicted <= limit passes)."""
     if predicted is None:
@@ -195,6 +205,8 @@ def evaluate_upper_bound(
         ratio=ratio,
         status=status,
         summary=summary,
+        basis=basis,
+        basis_note=basis_note,
     )
 
 
@@ -202,6 +214,8 @@ def evaluate_lower_bound(
     model_id: str,
     bound: EmpiricalBound,
     predicted: float | None,
+    basis: Basis | None = None,
+    basis_note: str = "",
 ) -> CheckResult:
     """Score a prediction against a lower experimental bound (predicted >= limit passes)."""
     if predicted is None:
@@ -230,4 +244,6 @@ def evaluate_lower_bound(
         ratio=ratio,
         status=status,
         summary=summary,
+        basis=basis,
+        basis_note=basis_note,
     )

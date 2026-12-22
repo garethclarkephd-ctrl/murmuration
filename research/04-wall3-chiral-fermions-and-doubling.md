@@ -24,31 +24,34 @@ Wilson mass $M(k) = m + (r / a)(1 - \cos(k a))$ lifts the zone-edge doublers to 
 Kaplan (1992) bypassed the four-dimensional no-go obstruction by embedding fermions in $4+1$ dimensions with a
 spatially varying mass $m(s)$ that changes sign across a four-dimensional defect. On a periodic fifth dimension of
 size $N_5$ with kink profile $m(s) = \pm m_0$ inside the topological window $0 < m_0 < 2 r$,
-`workbench/fermions.py::kaplan_domain_wall_spectrum` confirms that a single chiral zero mode localizes exponentially
-on the wall at $s = 0$ while its opposite-chirality partner localizes on the anti-wall at $s = N_5 / 2$
+`workbench/fermions.py::kaplan_domain_wall_spectrum` shows that a zero mode localizes exponentially
+on the wall at $s = 0$ while its partner localizes on the anti-wall at $s = N_5 / 2$
 (`outputs/08-domain-wall-and-smg.png`).
 
 The residual overlap splitting between the two walls decays exponentially with $N_5$ (falling below $10^{-4}$ by
 $N_5 = 36$ for $m_0 = 0.8$, $r = 1.0$). Bulk gauge invariance requires the bulk Chern-Simons anomaly inflow to match
 the boundary chiral gauge anomaly, so exact cancellation of $|\operatorname{Tr}[Y^3]| = 0$ across a Standard Model
-generation (`workbench/fermions.py::check_u1y_cubic_anomaly`) remains mandatory (`H05-domain-wall` passes both
-`NET_CHIRAL_INDEX` and `CHIRAL_GAUGE_ANOMALY_U1Y3`).
+generation (`workbench/fermions.py::check_u1y_cubic_anomaly`) remains mandatory (`H05-domain-wall` passes
+`CHIRAL_GAUGE_ANOMALY_U1Y3`). Its `NET_CHIRAL_INDEX` pass uses the index of $1$ expected from Kaplan's construction; the
+code does not yet calculate that index from the spectrum.
 
 ## 3. Mirror Fermions Versus Symmetric Mass Generation
 
 In $3+1$ dimensions without an extra spatial dimension, separating a chiral sector from its lattice doublers requires
 gapping the mirror sector at the ultraviolet cutoff without breaking electroweak gauge symmetry. If mirror doublets
 acquire mass through standard Yukawa couplings to the Higgs condensate, each degenerate chiral doublet contributes
-$\Delta S \approx 1 / (6\pi)$ to the Peskin-Takeuchi oblique parameter. One full mirror generation ($12$ doublets across
-three quark colours and leptons) yields $\Delta S = 12 / (6\pi) \approx 0.6366$, violating the PDG $2\sigma$ bound
-`EW_OBLIQUE_S` ($\Delta S \le 0.18$) by a factor of $3.54$ (`H06-yukawa-mirror` fails both `EW_OBLIQUE_S` and
-`Z_POLE_N_NU`).
+$\Delta S \approx 1 / (6\pi)$ to the Peskin-Takeuchi oblique parameter. One mirror generation has $4$ doublets (three
+quark colours plus one lepton doublet), so mirroring all three Standard Model generations ($12$ doublets) yields
+$\Delta S = 12 / (6\pi) \approx 0.6366$, violating the PDG $2\sigma$ bound `EW_OBLIQUE_S` ($\Delta S \le 0.18$) by a
+factor of $3.54$. A single mirror generation gives $4 / (6\pi) \approx 0.2122$ and still exceeds the bound, by a factor
+of $1.18$. `H06-yukawa-mirror` also fails `Z_POLE_N_NU` if each mirror generation is assumed to contain a light neutrino.
 
 Symmetric Mass Generation (SMG), introduced by Fidkowski and Kitaev (2010) for $N_f = 8$ Majorana modes and extended
 to $16$-Weyl anomaly-free Standard Model generations by Wang and You (2022), uses strong multi-fermion interactions
 above a critical coupling $g > g_c$ to gap the mirror sector without bilinear condensates. In the effective threshold
-model `workbench/fermions.py::smg_fidkowski_kitaev_gap`, $g > g_c$ opens $\Delta_{\text{SMG}} > 0$ with
-$\Delta S = 0$ and $\Delta N_\nu = 0$, clearing both precision electroweak bounds (`H06-smg-gap` passes).
+model `workbench/fermions.py::smg_fidkowski_kitaev_gap`, $g > g_c$ opens $\Delta_{\text{SMG}} > 0$. The
+model assumes $\Delta S = 0$ and $\Delta N_\nu = 0$ rather than calculating them, so the `H06-smg-gap` passes state what
+SMG must deliver, not a verified result.
 
 ## 4. Wall 3 Summary
 

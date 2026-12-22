@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from workbench.cli import main
+from workbench.cli import format_matrix_markdown, main, run_all_scores
 
 
 def test_cli_score_writes_falsification_matrix(tmp_path: Path) -> None:
@@ -31,6 +31,34 @@ def test_cli_score_writes_falsification_matrix(tmp_path: Path) -> None:
         assert token in text, f"Missing expected matrix token: {token}"
     assert "| pass |" in text
     assert "| fail |" in text
+
+
+def test_every_score_states_its_basis() -> None:
+    results = run_all_scores()
+    basis = {(r.model_id, r.bound_id): r.basis for r in results}
+    for r in results:
+        if r.status == "open":
+            assert r.basis is None
+        else:
+            assert r.basis in ("derived", "assumed", "reference"), (r.model_id, r.bound_id)
+    # Values set by hand, or fixed by an input chosen to clear the bound, must not read as derived.
+    for key in (
+        ("H02-strong-uv-rg", "CRAB_CHERENKOV_1P4PEV"),
+        ("H05-domain-wall", "NET_CHIRAL_INDEX"),
+        ("H06-smg-gap", "EW_OBLIQUE_S"),
+        ("H06-smg-gap", "Z_POLE_N_NU"),
+        ("H06-smg-gap", "NET_CHIRAL_INDEX"),
+    ):
+        assert basis[key] == "assumed", key
+    assert all(b == "reference" for (m, _), b in basis.items() if m in ("H03-einstein-gr", "H04-spin2-gr"))
+    assert all(r.basis_note for r in results if r.basis == "assumed")
+
+
+def test_matrix_reports_basis_and_mirror_generation_count() -> None:
+    text = format_matrix_markdown(run_all_scores())
+    assert "| Status | Basis |" in text
+    assert "three Yukawa mirror generations" in text
+    assert "one generation alone gives $0.2122$" in text
 
 
 def test_cli_simulate_generates_all_six_plots(tmp_path: Path) -> None:

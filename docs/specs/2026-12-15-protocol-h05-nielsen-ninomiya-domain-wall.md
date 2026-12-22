@@ -26,5 +26,6 @@ mass kink $m(s) = \pm m_0$ ($0 < m_0 < 2 r$) isolates a single exponentially loc
 ## 3. Pass/Fail Interpretation
 
 `H05-naive-lattice` fails `NET_CHIRAL_INDEX`, confirming the Nielsen-Ninomiya obstruction. `H05-domain-wall` passes both
-`NET_CHIRAL_INDEX` and `CHIRAL_GAUGE_ANOMALY_U1Y3`, establishing higher-dimensional anomaly inflow as a mathematically
-consistent route to low-energy chiral gauge fermions.
+`NET_CHIRAL_INDEX` and `CHIRAL_GAUGE_ANOMALY_U1Y3`, consistent with higher-dimensional anomaly inflow as a
+route to low-energy chiral gauge fermions. The `NET_CHIRAL_INDEX` pass is assumed: the code solves the wall spectrum but
+sets the index of $1$ by hand.
