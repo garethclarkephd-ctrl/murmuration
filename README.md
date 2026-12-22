@@ -58,4 +58,4 @@ renders eight diagnostic figures (`01` through `08`) into `outputs/` (gitignored
 ## Licence
 
 Dual-licensed: code in `workbench/` and `tests/` is licensed under the MIT License, and research prose and protocol
-specifications in `research/` and `docs/` are licensed under CC BY 4.0. See [LICENSE](LICENSE).
+specifications in `research/` and `docs/` are licensed under CC BY 4.0. See [LICENSE](LICENSE) (MIT) and [LICENSE-DOCS](LICENSE-DOCS) (CC BY 4.0).
