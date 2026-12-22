@@ -1,0 +1,14 @@
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Generated simulation plots (promote explicitly if needed)
+outputs/
+
+# Local scratch workspace
+scratch/
