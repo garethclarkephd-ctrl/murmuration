@@ -13,6 +13,7 @@ from workbench.fermions import (
     kaplan_domain_wall_spectrum,
     naive_dirac_dispersion,
     smg_fidkowski_kitaev_gap,
+    wilson_dirac_chern_number,
 )
 
 
@@ -37,8 +38,36 @@ def test_kaplan_domain_wall_exponential_splitting_and_localization() -> None:
     assert small.zero_mode_splitting > large.zero_mode_splitting
     assert large.zero_mode_splitting < 1e-4
     assert large.wall_localization_ratio > 5.0
-    assert large.single_wall_chiral_index == 1
-    assert kaplan_domain_wall_spectrum(k_perp=0.0, n_fifth=26).single_wall_chiral_index == 1
+    # The spectrum is defined across the whole window, even where the walls are too close to resolve an index.
+    for m0 in (0.05, 1.95):
+        assert kaplan_domain_wall_spectrum(k_perp=0.0, n_fifth=24, m0=m0).zero_mode_splitting >= 0.0
+
+
+@pytest.mark.parametrize(
+    ("mass", "wilson_r", "expected"),
+    [
+        (0.02, 1.0, 0),
+        (-0.02, 1.0, 1),
+        (-1.98, 1.0, 1),
+        (-2.02, 1.0, -1),
+        (-3.98, 1.0, -1),
+        (-4.02, 1.0, 0),
+        (-0.5, 100.0, 1),     # large r: narrow k_0 = sqrt(2|m|/r) = 0.10 sign-flip ring
+        (-300.0, 100.0, -1),  # large r: second topological window (-4r, -2r)
+        (-0.004, 0.004, 1),   # small r: midpoint m/r = -1 of (-2r, 0)
+    ],
+)
+def test_chern_number_near_phase_boundaries(mass: float, wilson_r: float, expected: int) -> None:
+    assert wilson_dirac_chern_number(mass, wilson_r=wilson_r) == expected
+
+
+def test_chern_number_rejects_unresolvable_inputs() -> None:
+    with pytest.raises(ValueError):
+        wilson_dirac_chern_number(-2.0)
+    with pytest.raises(ValueError):
+        wilson_dirac_chern_number(-0.05, wilson_r=100.0)
+    with pytest.raises(ValueError):
+        wilson_dirac_chern_number(0.8, wilson_r=0.0)
 
 
 @pytest.mark.parametrize(

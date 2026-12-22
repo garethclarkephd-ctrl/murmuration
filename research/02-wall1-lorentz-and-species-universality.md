@@ -27,12 +27,13 @@ Two consequences follow directly from this expansion and are verified numericall
    Lorentz-invariance violation term vanishes identically, leaving a quadratic ($n = 2$) correction suppressed by
    $(k a)^2 / 24$.
 
-Astrophysical gamma-ray burst time-of-flight studies, notably LHAASO and Fermi analyses of GRB 221009A (Cao et al.
-2024), constrain linear photon dispersion scales to $E_{\text{QG},1} \gtrsim E_{\text{Pl}} \approx 1.22 \times
-10^{19}\text{ GeV}$ (with cosmology-independent multi-GRB bounds above $1.5 \times 10^{15}\text{ GeV}$), whereas
-quadratic bounds stand near $E_{\text{QG},2} \gtrsim 1.0 \times 10^{10}\text{ GeV}$. A parity-symmetric lattice with
-spacing $a \sim \ell_{\text{Pl}}$ therefore survives current photon time-of-flight limits by roughly nine orders of
-magnitude in energy (`H01`).
+Astrophysical gamma-ray burst time-of-flight studies, notably the LHAASO analysis of GRB 221009A (Cao et al.
+2024), constrain linear photon dispersion scales to $E_{\text{QG},1} > 10\, E_{\text{Pl}} \approx 1.22 \times
+10^{20}\text{ GeV}$ (with cosmology-independent multi-GRB bounds above $1.5 \times 10^{15}\text{ GeV}$), whereas
+the quadratic bound is $E_{\text{QG},2} > 6 \times 10^{-8}\, E_{\text{Pl}} \approx 7.3 \times 10^{11}\text{ GeV}$. In the
+same convention, $E^2 = p^2 c^2 [1 - (E / E_{\text{QG},2})^2]$, a parity-symmetric lattice with spacing
+$a = \ell_{\text{Pl}}$ has $E_{\text{QG},2} = \sqrt{12}\, E_{\text{Pl}}$. It therefore survives current photon
+time-of-flight limits by more than seven orders of magnitude in energy (`H01`).
 
 ## 2. Kinematic Acoustic Curvature Without a Gravitational Singularity
 
@@ -67,7 +68,7 @@ without catastrophic Cherenkov losses, bounding:
 
 $$\delta_{e\gamma} \le \frac{(5.1099895 \times 10^{-4}\text{ GeV})^2}{2 (1.4 \times 10^6\text{ GeV})^2} \approx 6.66 \times 10^{-20}$$
 
-This tightens prior LEP synchrotron limits ($|\delta_{e\gamma}| \le 2.0 \times 10^{-15}$; Altschul 2010) by more than
+This tightens prior LEP synchrotron limits ($|\delta_{e\gamma}| < 5 \times 10^{-15}$; Altschul 2009) by more than
 four orders of magnitude.
 
 ## 4. The Chadha-Nielsen Renormalisation-Group Bottleneck
@@ -77,21 +78,22 @@ fixed point under renormalisation-group (RG) flow:
 
 $$\mu \frac{d \delta_{e\gamma}}{d \mu} = \gamma \, \delta_{e\gamma} \implies \delta_{e\gamma}(\mu) = \delta_{e\gamma}(\Lambda) \left(\frac{\mu}{\Lambda}\right)^{\gamma}$$
 
-In weakly coupled QED, the one-loop anomalous dimension is $\gamma_{\text{QED}} = 8 \alpha_{\text{EM}} / (3 \pi) \approx
-6.19 \times 10^{-3}$. Running from $\Lambda = E_{\text{Pl}} = 1.22 \times 10^{19}\text{ GeV}$ down to $\mu =
+In weakly coupled QED with one charged Dirac fermion, linearising the one-loop speed equations of Anber & Donoghue (2011,
+Eq. 33) gives $\gamma_{\text{QED}} = 2 \alpha_{\text{EM}} / \pi \approx 4.65 \times 10^{-3}$: $4\alpha/3\pi$ from the
+electron speed and $2\alpha/3\pi$ from the photon speed. Running from $\Lambda = E_{\text{Pl}} = 1.22 \times 10^{19}\text{ GeV}$ down to $\mu =
 1.4 \times 10^6\text{ GeV}$ spans a ratio $\mu / \Lambda \approx 1.15 \times 10^{-13}$, yielding:
 
-$$\left(\frac{\mu}{\Lambda}\right)^{\gamma_{\text{QED}}} \approx 0.832$$
+$$\left(\frac{\mu}{\Lambda}\right)^{\gamma_{\text{QED}}} \approx 0.871$$
 
-Weak QED running therefore reduces an $O(0.1)$ UV speed split by only $16.8\%$, missing the Crab Nebula bound by over
-eighteen orders of magnitude (see also Anber & Donoghue 2011). Suppressing $\delta_{\text{UV}} = 0.1$ below
+Weak QED running therefore reduces an $O(0.1)$ UV speed split by only $12.9\%$, missing the Crab Nebula bound by over
+eighteen orders of magnitude. Suppressing $\delta_{\text{UV}} = 0.1$ below
 $6.66 \times 10^{-20}$ over those thirteen decades requires an anomalous dimension of at least $\gamma \approx 1.405$
 (`tests/test_rg_flow.py`), pointing either to strongly coupled UV dynamics or to a microscopic symmetry that locks
 $c_e = c_\gamma$ directly at the UV cutoff (`H02`).
 
 ## References
 
-- Altschul, B. (2010). Bounding isotropic Lorentz violation using synchrotron losses at LEP. *Physical Review D*, 80, 091901(R).
+- Altschul, B. (2009). Bounding isotropic Lorentz violation using synchrotron losses at LEP. *Physical Review D*, 80, 091901(R).
 - Anber, M. M., & Donoghue, J. F. (2011). Emergence of a universal limiting speed. *Physical Review D*, 83, 105027.
 - Cao, Z. et al. [LHAASO Collaboration] (2024). Stringent tests of Lorentz invariance violation from LHAASO observations of GRB 221009A. *Physical Review Letters*, 133, 071501.
 - Chadha, S., & Nielsen, H. B. (1983). Lorentz invariance as a low energy phenomenon. *Nuclear Physics B*, 217, 125-144.

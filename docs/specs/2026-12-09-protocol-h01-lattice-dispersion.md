@@ -11,7 +11,7 @@ date: 2026-12-09
 An inversion-symmetric discrete harmonic lattice with spacing $a = \ell_{\text{Pl}}$ produces an emergent massless
 wave cone $\omega \approx c_s |k|$ at long wavelengths ($k a \ll 1$) while suppressing linear ($n = 1$) photon
 Lorentz-invariance violation identically, leaving only a quadratic ($n = 2$) dispersion scale $E_{\text{QG},2} =
-\sqrt{24}\, E_{\text{Pl}} \approx 5.98 \times 10^{19}\text{ GeV}$ that survives current GRB 221009A time-of-flight
+\sqrt{12}\, E_{\text{Pl}} \approx 4.23 \times 10^{19}\text{ GeV}$ (defined by $E^2 = p^2 c^2 [1 - (E / E_{\text{QG},2})^2]$) that survives current GRB 221009A time-of-flight
 limits.
 
 By contrast, any parity-broken microscopic lattice with an $O(1)$ linear correction at or below the grand-unified scale

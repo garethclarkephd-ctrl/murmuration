@@ -21,11 +21,11 @@ any emergent-substrate proposal must clear to reproduce observed particle physic
 
 ## Current Status and Key Findings
 
-All three walls (`H01`–`H06`) are implemented, tested (`38/38` `pytest` checks), and scored in
+All three walls (`H01`–`H06`) are implemented, tested (`53/53` `pytest` checks), and scored in
 [research/falsification-matrix.md](research/falsification-matrix.md):
 
 - **Wall 1 (`H01`, `H02`):** Inversion-symmetric lattices suppress linear ($n=1$) Lorentz violation, while weak one-loop
-  QED running ($\gamma_{\text{QED}} \approx 0.00619$) fails `CRAB_CHERENKOV_1P4PEV` by $18$ orders of magnitude unless a
+  QED running ($\gamma_{\text{QED}} \approx 0.00465$) fails `CRAB_CHERENKOV_1P4PEV` by $18$ orders of magnitude unless a
   strongly coupled UV fixed point provides $\gamma \ge 1.4046$.
 - **Wall 2 (`H03`, `H04`):** Static acoustic metrics ($\gamma_{\text{PPN}} = 0$) predict half of general-relativistic
   solar light deflection ($0.8756\text{ arcsec}$ vs $1.7512\text{ arcsec}$) and fail `CASSINI_PPN_GAMMA` by

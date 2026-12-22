@@ -4,8 +4,11 @@ import math
 
 from workbench.bounds import ALPHA_EM, E_PL_GEV
 
-# Leading-log one-loop QED anomalous dimension for fractional electron-photon speed split.
-GAMMA_QED: float = (8.0 * ALPHA_EM) / (3.0 * math.pi)
+# One-loop running of delta = (c_e - c_gamma) / c in QED with one charged Dirac fermion.
+# Linearising Anber & Donoghue (2011), Eq. 33, about equal speeds gives
+#   mu d(c_e)/d(mu) = (4 alpha / 3 pi) delta   and   mu d(c_gamma)/d(mu) = -(2 alpha / 3 pi) delta,
+# so gamma = 4 alpha / 3 pi + 2 alpha / 3 pi = 2 alpha / pi.
+GAMMA_QED: float = 2.0 * ALPHA_EM / math.pi
 
 
 def evolve_speed_split(

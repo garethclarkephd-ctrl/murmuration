@@ -36,6 +36,7 @@ from workbench.fermions import (
     MIRROR_DOUBLETS_PER_GENERATION,
     check_u1y_cubic_anomaly,
     evaluate_yukawa_mirror_oblique_s,
+    domain_wall_chiral_index,
     kaplan_domain_wall_spectrum,
     naive_dirac_dispersion,
     smg_fidkowski_kitaev_gap,
@@ -60,12 +61,13 @@ from workbench.rg_flow import (
 
 
 def run_all_scores() -> list[CheckResult]:
-    """Evaluate H01 and H02 parameterized models against Milestone 1 astrophysical bounds."""
+    """Evaluate the H01-H06 models against their experimental and consistency bounds."""
     results: list[CheckResult] = []
 
     # H01-symmetric-planck: inversion-symmetric lattice at a = l_Pl kills linear n=1 LIV
-    # and gives quadratic scale E_QG,2 = sqrt(24) * E_Pl from 1 - (k*a)^2 / 24.
-    e_qg2_planck = math.sqrt(24.0) * E_PL_GEV
+    # and omega^2 = k^2 (1 - (k*a)^2 / 12) gives E_QG,2 = sqrt(12) * E_Pl in the LHAASO convention
+    # E^2 = p^2 c^2 [1 - (E / E_QG,2)^2].
+    e_qg2_planck = math.sqrt(12.0) * E_PL_GEV
     results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1, math.inf, basis="derived"))
     results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N1_CONSERVATIVE, math.inf, basis="derived"))
     results.append(evaluate_lower_bound("H01-symmetric-planck", GRB_LIV_N2, e_qg2_planck, basis="derived"))
@@ -136,14 +138,14 @@ def run_all_scores() -> list[CheckResult]:
     sm_gen = [(6, 1.0 / 6.0), (3, -2.0 / 3.0), (3, 1.0 / 3.0), (2, -0.5), (1, 1.0)]
     sm_anomaly = check_u1y_cubic_anomaly(sm_gen)
     naive = naive_dirac_dispersion(np.linspace(-math.pi, math.pi, 101))
-    dw = kaplan_domain_wall_spectrum(k_perp=0.0, n_fifth=24, m0=0.8, wilson_r=1.0)
+    dw = domain_wall_chiral_index(m_first=-0.8, m_second=0.8, n_fifth=24, wilson_r=1.0)
     results.append(evaluate_lower_bound("H05-naive-lattice", NET_CHIRAL_INDEX, float(naive.net_chirality), basis="derived"))
     results.append(evaluate_upper_bound("H05-naive-lattice", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
     results.append(
         evaluate_lower_bound(
             "H05-domain-wall",
             NET_CHIRAL_INDEX,
-            float(abs(dw.single_wall_chiral_index)),
+            float(abs(dw.boundary_index)),
             basis="derived",
             basis_note="calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated",
         )
@@ -210,7 +212,7 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
         "",
         "# Wall 1, Wall 2, and Wall 3 Falsification Matrix",
         "",
-        "Generated automatically by `py -m workbench score --write-matrix`. Do not edit by hand.",
+        "Generated automatically by `python -m workbench score --write-matrix`. Do not edit by hand.",
         "",
         "**Basis** says where each value comes from. `derived`: follows from the model's stated equations and inputs, by "
         "code or a textbook analytic result. `assumed`: set by hand, or fixed by an input chosen rather than calculated, "
@@ -374,7 +376,7 @@ def _plot_rg_flow(out_path: Path) -> None:
     ax.loglog(energies, req_curve, color="#ff7f0e", linestyle="--", linewidth=1.8, label=f"Threshold strong UV (gamma={gamma_req:.3f})")
     ax.loglog(energies, strong_curve, color="#2ca02c", linewidth=2.0, label="Strong UV (gamma=2.0)")
 
-    ax.axhline(LEP_SYNCHROTRON.limit_value, color="#444444", linestyle=":", label="LEP synchrotron bound (2e-15)")
+    ax.axhline(LEP_SYNCHROTRON.limit_value, color="#444444", linestyle=":", label="LEP synchrotron bound (5e-15)")
     ax.axhline(CRAB_CHERENKOV_1P4PEV.limit_value, color="#1f77b4", linestyle="-.", label="Crab 1.4 PeV Cherenkov (6.66e-20)")
     ax.axvline(1.4e6, color="#1f77b4", alpha=0.3, linewidth=1.0)
 
@@ -526,7 +528,7 @@ def _plot_domain_wall_and_smg(out_path: Path) -> None:
 
 
 def run_simulations(out_dir: Path) -> list[Path]:
-    """Generate all eight Milestone 1, Milestone 2, and Milestone 3 simulation plots into out_dir."""
+    """Generate all eight simulation plots into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs = [
         out_dir / "01-lattice-dispersion.png",
@@ -550,10 +552,10 @@ def run_simulations(out_dir: Path) -> list[Path]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="workbench", description="Murmuration Wall 1 physics workbench")
+    parser = argparse.ArgumentParser(prog="workbench", description="Murmuration falsification workbench")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_score = sub.add_parser("score", help="Score H01 and H02 models against astrophysical bounds")
+    p_score = sub.add_parser("score", help="Score the H01-H06 models against their bounds")
     p_score.add_argument("--write-matrix", action="store_true", help="Write research/falsification-matrix.md")
     p_score.add_argument(
         "--matrix-path",
@@ -561,7 +563,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output path for the generated markdown falsification matrix",
     )
 
-    p_sim = sub.add_parser("simulate", help="Generate all four Milestone 1 simulation plots")
+    p_sim = sub.add_parser("simulate", help="Generate all eight simulation plots")
     p_sim.add_argument("--out-dir", default="outputs", help="Directory for generated PNG figures")
     return parser
 

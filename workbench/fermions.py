@@ -30,7 +30,6 @@ class DomainWallResult:
     eigenvalues: np.ndarray
     zero_mode_splitting: float
     wall_localization_ratio: float
-    single_wall_chiral_index: int
     density_profile: np.ndarray
 
 
@@ -119,8 +118,17 @@ def _domain_wall_hamiltonian(
     return ham
 
 
-def wilson_dirac_chern_number(mass: float, wilson_r: float = 1.0, n_grid: int = 24) -> int:
+def wilson_dirac_chern_number(mass: float, wilson_r: float = 1.0) -> int:
     """Return the lower-band lattice Chern number of the uniform bulk (Fukui-Hatsugai-Suzuki link method)."""
+    if wilson_r <= 0.0:
+        raise ValueError(f"wilson_r must be positive, got {wilson_r}")
+    # Transitions occur at m/r = 0, -2, -4; keeping 2(1 - cos(pi/N)) < delta_mu puts the offset grid inside the sign-flip ring.
+    delta_mu = min(abs(mass / wilson_r + shift) for shift in (0.0, 2.0, 4.0))
+    if delta_mu < 1e-3:
+        raise ValueError(
+            f"mass {mass} (m/r = {mass / wilson_r:.4g}) is too close to a topological transition to resolve"
+        )
+    n_grid = max(24, math.ceil(2.0 * math.pi / math.sqrt(delta_mu)))
     # The half-step offset keeps the grid off the high-symmetry momenta.
     q = 2.0 * math.pi * (np.arange(n_grid) + 0.5) / n_grid
     ka, kb = np.meshgrid(q, q, indexing="ij")
@@ -193,8 +201,6 @@ def kaplan_domain_wall_spectrum(
 
     half = n_fifth // 2
     ham = _domain_wall_hamiltonian(k_perp, n_fifth, -m0, m0, wilson_r)
-    # The index needs a multiple of 4 sites, and enough of them to separate the two walls.
-    index = domain_wall_chiral_index(-m0, m0, n_fifth=max(24, n_fifth + n_fifth % 4), wilson_r=wilson_r)
 
     evals, evecs = np.linalg.eigh(ham)
     order = np.argsort(np.abs(evals))
@@ -202,15 +208,15 @@ def kaplan_domain_wall_spectrum(
 
     lowest_vec = evecs[:, order[0]]
     density = np.abs(lowest_vec[0::2]) ** 2 + np.abs(lowest_vec[1::2]) ** 2
-    wall_peak = float(max(density[0], density[half]))
-    bulk_mid = float(max(density[half // 2], 1e-15))
+    # Each wall lies between two sites; the bulk reference is the larger of the two domain midpoints.
+    wall_peak = float(max(density[-1], density[0], density[half - 1], density[half]))
+    bulk_mid = float(max(density[half // 2], density[half + half // 2], 1e-15))
     localization_ratio = wall_peak / bulk_mid
 
     return DomainWallResult(
         eigenvalues=evals,
         zero_mode_splitting=splitting,
         wall_localization_ratio=localization_ratio,
-        single_wall_chiral_index=index.boundary_index,
         density_profile=density,
     )
 

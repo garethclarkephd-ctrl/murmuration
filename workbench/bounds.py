@@ -56,10 +56,10 @@ def vacuum_cherenkov_bound(electron_energy_gev: float) -> float:
 GRB_LIV_N1 = EmpiricalBound(
     id="GRB_LIV_N1",
     observable="E_QG,1 (linear photon dispersion scale)",
-    limit_value=1.22e19,
+    limit_value=10.0 * E_PL_GEV,
     unit="GeV",
-    source="LHAASO / Fermi GRB 221009A (Cao et al. 2024)",
-    notes="Lower limit near Planck energy for linear (n=1) photon time-of-flight dispersion.",
+    source="LHAASO GRB 221009A (Cao et al. 2024, arXiv:2402.06009)",
+    notes="95% CL lower limit, E_QG,1 > 10 E_Pl, for linear (n=1) photon time-of-flight dispersion.",
 )
 
 GRB_LIV_N1_CONSERVATIVE = EmpiricalBound(
@@ -74,19 +74,19 @@ GRB_LIV_N1_CONSERVATIVE = EmpiricalBound(
 GRB_LIV_N2 = EmpiricalBound(
     id="GRB_LIV_N2",
     observable="E_QG,2 (quadratic photon dispersion scale)",
-    limit_value=1.0e10,
+    limit_value=6.0e-8 * E_PL_GEV,
     unit="GeV",
-    source="LHAASO / Fermi GRB 221009A",
-    notes="Lower limit on quadratic (n=2) photon dispersion scale.",
+    source="LHAASO GRB 221009A (Cao et al. 2024, arXiv:2402.06009)",
+    notes="95% CL lower limit, E_QG,2 > 6e-8 E_Pl, for E^2 = p^2 c^2 [1 - (E / E_QG,2)^2].",
 )
 
 LEP_SYNCHROTRON = EmpiricalBound(
     id="LEP_SYNCHROTRON",
     observable="|c_e - c_gamma| / c",
-    limit_value=2.0e-15,
+    limit_value=5.0e-15,
     unit="dimensionless",
-    source="LEP synchrotron radiation (Altschul 2010)",
-    notes="Upper limit on isotropic fractional electron-photon limiting-speed split.",
+    source="LEP synchrotron radiation (Altschul 2009, arXiv:0905.4346)",
+    notes="Upper limit on |kappa_tr - (4/3) c_00|, the isotropic electron-photon limiting-speed split.",
 )
 
 CRAB_CHERENKOV_1P4PEV = EmpiricalBound(
@@ -137,10 +137,10 @@ GW_TENSOR_POLARIZATIONS = EmpiricalBound(
 Z_POLE_N_NU = EmpiricalBound(
     id="Z_POLE_N_NU",
     observable="|Delta N_nu| (extra light active/mirror neutrino species at Z pole)",
-    limit_value=0.025,
+    limit_value=0.0324,
     unit="species",
     source="ALEPH, DELPHI, L3, OPAL, SLD Collaborations (2006), Phys. Rep. 427, 257",
-    notes="2-sigma upper limit on light mirror-neutrino doublets from N_nu = 2.9840 +/- 0.0082.",
+    notes="Largest |N_nu - 3| within 2 sigma of N_nu = 2.9840 +/- 0.0082; looser than the one-sided limit on extra species.",
 )
 
 EW_OBLIQUE_S = EmpiricalBound(

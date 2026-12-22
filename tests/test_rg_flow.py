@@ -1,9 +1,10 @@
 """Unit tests for Chadha-Nielsen two-species RG speed-split running."""
 
 import math
+import numpy as np
 import pytest
 
-from workbench.bounds import CRAB_CHERENKOV_1P4PEV, E_PL_GEV, evaluate_upper_bound
+from workbench.bounds import ALPHA_EM, CRAB_CHERENKOV_1P4PEV, E_PL_GEV, evaluate_upper_bound
 from workbench.rg_flow import (
     GAMMA_QED,
     evolve_speed_split,
@@ -18,6 +19,26 @@ def test_weak_qed_flow_fails_crab_bound() -> None:
     assert 0.0 < reduction_fraction < 0.25
     verdict = evaluate_upper_bound("H02-qed", CRAB_CHERENKOV_1P4PEV, delta_ir)
     assert verdict.status == "fail"
+
+
+def test_gamma_qed_matches_spin2_operator_mixing() -> None:
+    # A speed mismatch is a traceless spin-2 operator, so its running follows from the second moments of the
+    # one-loop QED splitting functions. In units of alpha / (2 pi) per ln(mu^2): P_ee = -4/3 and 2 P_e<-gamma = 2/3.
+    x = (np.arange(200_000) + 0.5) / 200_000
+    p_ee = np.mean((x - 1.0) * (1.0 + x**2) / (1.0 - x))
+    p_pair = 2.0 * np.mean(x * (x**2 + (1.0 - x) ** 2))
+    assert math.isclose(GAMMA_QED, (p_pair - p_ee) * ALPHA_EM / math.pi, rel_tol=1e-6)
+
+
+def test_gamma_qed_matches_anber_donoghue_beta_functions() -> None:
+    # Anber & Donoghue (2011), Eq. 33, linearised numerically about equal speeds (c = 1).
+    e2 = 4.0 * math.pi * ALPHA_EM
+    pref = e2 / (3.0 * (4.0 * math.pi) ** 2)
+    split = 1e-6
+    cf, cg = 1.0 + split, 1.0
+    beta_g = 4.0 * pref * (cg**2 - cf**2) / (cf * cg)
+    beta_f = 8.0 * pref * (cf - cg) * (4.0 * cf**2 + 3.0 * cf * cg + cg**2) / (cg * (cf + cg) ** 2)
+    assert math.isclose(GAMMA_QED, (beta_f - beta_g) / split, rel_tol=1e-5)
 
 
 def test_required_anomalous_dimension_exact() -> None:

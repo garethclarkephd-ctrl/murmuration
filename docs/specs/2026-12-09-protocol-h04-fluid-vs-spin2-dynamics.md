@@ -10,7 +10,8 @@ date: 2026-12-09
 
 A transonic flowing fluid with Painlevé-Gullstrand background velocity $v(x) = -c_s (1 - \alpha \tanh((x - x_h)/w))$
 reproduces the kinematic trapping of a black-hole event horizon for upstream acoustic waves launched inside $x < x_h$,
-while waves launched outside $x > x_h$ escape cleanly.
+while waves launched outside $x > x_h$ escape cleanly. The simulation advects the upstream characteristic only; it does not
+solve the full acoustic wave equation or include the downstream mode.
 
 Despite that kinematic equivalence, scalar fluid and Bose-Einstein condensate (BEC) models fail the dynamical tests of
 general relativity: BEC density backreaction produces a short-range Yukawa potential screened beyond the healing length

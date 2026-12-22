@@ -5,20 +5,20 @@ status: generated
 
 # Wall 1, Wall 2, and Wall 3 Falsification Matrix
 
-Generated automatically by `py -m workbench score --write-matrix`. Do not edit by hand.
+Generated automatically by `python -m workbench score --write-matrix`. Do not edit by hand.
 
 **Basis** says where each value comes from. `derived`: follows from the model's stated equations and inputs, by code or a textbook analytic result. `assumed`: set by hand, or fixed by an input chosen rather than calculated, so a pass shows what the model would need, not that it achieves it. `reference`: general relativity, included as a control.
 
 | Model | Bound | Predicted | Limit | Status | Basis | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
-| `H01-symmetric-planck` | `GRB_LIV_N1` | `inf` | `1.220e+19` | pass | derived | inf >= 1.220e+19 (infx limit) |
+| `H01-symmetric-planck` | `GRB_LIV_N1` | `inf` | `1.221e+20` | pass | derived | inf >= 1.221e+20 (infx limit) |
 | `H01-symmetric-planck` | `GRB_LIV_N1_CONSERVATIVE` | `inf` | `1.500e+15` | pass | derived | inf >= 1.500e+15 (infx limit) |
-| `H01-symmetric-planck` | `GRB_LIV_N2` | `5.981e+19` | `1.000e+10` | pass | derived | 5.981e+19 >= 1.000e+10 (5.98e+09x limit) |
-| `H01-asymmetric-gut` | `GRB_LIV_N1` | `1.000e+16` | `1.220e+19` | fail | assumed | 1.000e+16 < 1.220e+19 (8.20e-04x limit) |
+| `H01-symmetric-planck` | `GRB_LIV_N2` | `4.229e+19` | `7.325e+11` | pass | derived | 4.229e+19 >= 7.325e+11 (5.77e+07x limit) |
+| `H01-asymmetric-gut` | `GRB_LIV_N1` | `1.000e+16` | `1.221e+20` | fail | assumed | 1.000e+16 < 1.221e+20 (8.19e-05x limit) |
 | `H01-asymmetric-gut` | `GRB_LIV_N1_CONSERVATIVE` | `1.000e+16` | `1.500e+15` | pass | assumed | 1.000e+16 >= 1.500e+15 (6.67e+00x limit) |
-| `H02-weak-qed-rg` | `LEP_SYNCHROTRON` | `7.837e-02` | `2.000e-15` | fail | derived | 7.837e-02 > 2.000e-15 (3.92e+13x limit) |
-| `H02-weak-qed-rg` | `CRAB_CHERENKOV_1P4PEV` | `8.315e-02` | `6.661e-20` | fail | derived | 8.315e-02 > 6.661e-20 (1.25e+18x limit) |
-| `H02-strong-uv-rg` | `LEP_SYNCHROTRON` | `2.344e-27` | `2.000e-15` | pass | assumed | 2.344e-27 <= 2.000e-15 (1.17e-12x limit) |
+| `H02-weak-qed-rg` | `LEP_SYNCHROTRON` | `8.330e-02` | `5.000e-15` | fail | derived | 8.330e-02 > 5.000e-15 (1.67e+13x limit) |
+| `H02-weak-qed-rg` | `CRAB_CHERENKOV_1P4PEV` | `8.707e-02` | `6.661e-20` | fail | derived | 8.707e-02 > 6.661e-20 (1.31e+18x limit) |
+| `H02-strong-uv-rg` | `LEP_SYNCHROTRON` | `2.344e-27` | `5.000e-15` | pass | assumed | 2.344e-27 <= 5.000e-15 (4.69e-13x limit) |
 | `H02-strong-uv-rg` | `CRAB_CHERENKOV_1P4PEV` | `3.883e-21` | `6.661e-20` | pass | assumed | 3.883e-21 <= 6.661e-20 (5.83e-02x limit) |
 | `H03-static-acoustic` | `CASSINI_PPN_GAMMA` | `1.000e+00` | `2.300e-05` | fail | derived | 1.000e+00 > 2.300e-05 (4.35e+04x limit) |
 | `H03-static-acoustic` | `VLBI_SOLAR_DEFLECTION` | `1.000e+00` | `1.200e-04` | fail | derived | 1.000e+00 > 1.200e-04 (8.33e+03x limit) |
@@ -35,9 +35,9 @@ Generated automatically by `py -m workbench score --write-matrix`. Do not edit b
 | `H05-domain-wall` | `NET_CHIRAL_INDEX` | `1.000e+00` | `1.000e+00` | pass | derived | 1.000e+00 >= 1.000e+00 (1.00e+00x limit) |
 | `H05-domain-wall` | `CHIRAL_GAUGE_ANOMALY_U1Y3` | `2.220e-16` | `1.000e-12` | pass | derived | 2.220e-16 <= 1.000e-12 (2.22e-04x limit) |
 | `H06-yukawa-mirror` | `EW_OBLIQUE_S` | `6.366e-01` | `1.800e-01` | fail | derived | 6.366e-01 > 1.800e-01 (3.54e+00x limit) |
-| `H06-yukawa-mirror` | `Z_POLE_N_NU` | `3.000e+00` | `2.500e-02` | fail | assumed | 3.000e+00 > 2.500e-02 (1.20e+02x limit) |
+| `H06-yukawa-mirror` | `Z_POLE_N_NU` | `3.000e+00` | `3.240e-02` | fail | assumed | 3.000e+00 > 3.240e-02 (9.26e+01x limit) |
 | `H06-smg-gap` | `EW_OBLIQUE_S` | `0.000e+00` | `1.800e-01` | pass | assumed | 0.000e+00 <= 1.800e-01 (0.00e+00x limit) |
-| `H06-smg-gap` | `Z_POLE_N_NU` | `0.000e+00` | `2.500e-02` | pass | assumed | 0.000e+00 <= 2.500e-02 (0.00e+00x limit) |
+| `H06-smg-gap` | `Z_POLE_N_NU` | `0.000e+00` | `3.240e-02` | pass | assumed | 0.000e+00 <= 3.240e-02 (0.00e+00x limit) |
 | `H06-smg-gap` | `NET_CHIRAL_INDEX` | `1.000e+00` | `1.000e+00` | pass | assumed | 1.000e+00 >= 1.000e+00 (1.00e+00x limit) |
 
 Assumed values:
@@ -55,7 +55,7 @@ Limits on derived values:
 
 - `H05-domain-wall` / `NET_CHIRAL_INDEX`: calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated.
 
-Minimum anomalous dimension to suppress $\delta_{\text{UV}} = 0.1$ below `CRAB_CHERENKOV_1P4PEV` ($6.66 \times 10^{-20}$) from $E_{\text{Pl}}$ to $1.4\text{ PeV}$: $\gamma \ge 1.4046$ (compared against weak one-loop QED $\gamma_{\text{QED}} = 0.00619$).
+Minimum anomalous dimension to suppress $\delta_{\text{UV}} = 0.1$ below `CRAB_CHERENKOV_1P4PEV` ($6.66 \times 10^{-20}$) from $E_{\text{Pl}}$ to $1.4\text{ PeV}$: $\gamma \ge 1.4046$ (compared against weak one-loop QED $\gamma_{\text{QED}} = 0.00465$).
 
 Solar-limb light deflection: general relativity ($\gamma_{\text{PPN}} = 1$) gives $1.7512\text{ arcsec}$, a static acoustic metric ($\gamma_{\text{PPN}} = 0$) gives $0.8756\text{ arcsec}$, and conformal Nordström gravity ($\gamma_{\text{PPN}} = -1$) gives $0.0000\text{ arcsec}$.
 

@@ -7,6 +7,7 @@ from workbench.bounds import (
     CASSINI_PPN_GAMMA,
     CHIRAL_GAUGE_ANOMALY_U1Y3,
     CRAB_CHERENKOV_1P4PEV,
+    E_PL_GEV,
     EW_OBLIQUE_S,
     GM_SUN_OVER_C2_M,
     GRB_LIV_N1,
@@ -56,6 +57,14 @@ def test_bounds_pass_fail_open_classification() -> None:
     assert res_low_fail.ratio is not None and res_low_fail.ratio < 1.0
 
 
+def test_wall1_limits_match_published_values() -> None:
+    # LHAASO GRB 221009A (arXiv:2402.06009): E_QG,1 > 10 E_Pl and E_QG,2 > 6e-8 E_Pl at 95% CL.
+    assert math.isclose(GRB_LIV_N1.limit_value, 10.0 * E_PL_GEV, rel_tol=1e-12)
+    assert math.isclose(GRB_LIV_N2.limit_value, 6.0e-8 * E_PL_GEV, rel_tol=1e-12)
+    # Altschul 2009 (arXiv:0905.4346): |kappa_tr - (4/3) c_00| < 5e-15.
+    assert math.isclose(LEP_SYNCHROTRON.limit_value, 5.0e-15, rel_tol=1e-12)
+
+
 def test_non_positive_energy_raises() -> None:
     with pytest.raises(ValueError):
         vacuum_cherenkov_bound(0.0)
@@ -79,7 +88,7 @@ def test_wall2_ppn_and_gw_bounds_values_and_scoring() -> None:
 
 
 def test_wall3_electroweak_and_anomaly_bounds_values_and_scoring() -> None:
-    assert math.isclose(Z_POLE_N_NU.limit_value, 0.025, rel_tol=1e-12)
+    assert math.isclose(Z_POLE_N_NU.limit_value, 3.0 - (2.9840 - 2 * 0.0082), rel_tol=1e-9)
     assert math.isclose(EW_OBLIQUE_S.limit_value, 0.18, rel_tol=1e-12)
     assert math.isclose(CHIRAL_GAUGE_ANOMALY_U1Y3.limit_value, 1e-12, rel_tol=1e-12)
     assert math.isclose(NET_CHIRAL_INDEX.limit_value, 1.0, rel_tol=1e-12)

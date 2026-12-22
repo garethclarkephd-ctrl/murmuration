@@ -1,7 +1,9 @@
 """End-to-end integration tests for the workbench CLI entry point."""
 
+import math
 from pathlib import Path
 
+from workbench.bounds import E_PL_GEV
 from workbench.cli import format_matrix_markdown, main, run_all_scores
 
 
@@ -56,6 +58,20 @@ def test_every_score_states_its_basis() -> None:
     assert "2+1D" in index.basis_note
 
 
+def test_committed_matrix_matches_generator() -> None:
+    committed = Path(__file__).resolve().parents[1] / "research" / "falsification-matrix.md"
+    assert committed.read_text(encoding="utf-8") == format_matrix_markdown(run_all_scores())
+
+
+def test_quadratic_dispersion_scale_uses_lhaaso_convention() -> None:
+    # E^2 = p^2 c^2 [1 - (E / E_QG,2)^2] against (2 sin(k / 2))^2 = k^2 (1 - k^2 / 12) gives E_QG,2 = sqrt(12) / a.
+    k = 1e-2
+    from_lattice = k / math.sqrt(1.0 - (2.0 * math.sin(k / 2.0) / k) ** 2)
+    row = next(r for r in run_all_scores() if (r.model_id, r.bound_id) == ("H01-symmetric-planck", "GRB_LIV_N2"))
+    assert row.predicted is not None
+    assert math.isclose(row.predicted / E_PL_GEV, from_lattice, rel_tol=1e-4)
+
+
 def test_matrix_reports_basis_and_mirror_generation_count() -> None:
     text = format_matrix_markdown(run_all_scores())
     assert "| Status | Basis |" in text
@@ -63,7 +79,7 @@ def test_matrix_reports_basis_and_mirror_generation_count() -> None:
     assert "one generation alone gives $0.2122$" in text
 
 
-def test_cli_simulate_generates_all_six_plots(tmp_path: Path) -> None:
+def test_cli_simulate_generates_all_eight_plots(tmp_path: Path) -> None:
     out_dir = tmp_path / "plots"
     rc = main(["simulate", "--out-dir", str(out_dir)])
     assert rc == 0
