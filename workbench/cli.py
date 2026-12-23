@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="workbench", description="Murmuration falsification workbench")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_score = sub.add_parser("score", help="Score the H01-H12 models against their bounds")
+    p_score = sub.add_parser("score", help="Score the H01-H13 models against their bounds")
     p_score.add_argument("--write-matrix", action="store_true", help="Write research/falsification-matrix.md")
     p_score.add_argument(
         "--matrix-path",
@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output path for the generated markdown falsification matrix",
     )
 
-    p_sim = sub.add_parser("simulate", help="Generate all fifteen simulation plots")
+    p_sim = sub.add_parser("simulate", help="Generate all sixteen simulation plots")
     p_sim.add_argument("--out-dir", default="outputs", help="Directory for generated PNG figures")
     return parser
 

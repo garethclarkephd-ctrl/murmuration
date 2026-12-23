@@ -72,6 +72,11 @@ from workbench.rg_flow import (
     evolve_speed_split,
     required_anomalous_dimension,
 )
+from workbench.scoring import run_all_scores
+from workbench.wall4_scorecard import (
+    STATUS_ORDER,
+    evaluate_wall4_scorecard,
+)
 
 
 def _plot_lattice_dispersion(out_path: Path) -> None:
@@ -791,8 +796,109 @@ def _plot_h12_gu_wen_n_type(out_path: Path) -> None:
     plt.close(fig)
 
 
+def _plot_h13_wall4_joint_scorecard(out_path: Path) -> None:
+    """H13 Wall 4 joint diagnostic figure following ADR 0002: exact candidate x wall matrix + burden panel."""
+    scorecards = evaluate_wall4_scorecard(run_all_scores())
+    n_cand = len(scorecards)
+
+    status_to_code = {name: i for i, name in enumerate(STATUS_ORDER)}
+    # Ordered worst-first: pass-reference, pass-derived, pass-assumed, open, fail-assumed, fail-derived.
+    palette = [
+        "#1f77b4",  # pass-reference (blue)
+        "#2ca02c",  # pass-derived (green)
+        "#f2c14e",  # pass-assumed (amber)
+        "#94a3b8",  # open (slate)
+        "#fb923c",  # fail-assumed (orange)
+        "#dc2626",  # fail-derived (red)
+    ]
+    short_text = {
+        "pass-reference": "ref",
+        "pass-derived": "pass",
+        "pass-assumed": "assm",
+        "open": "open",
+        "fail-assumed": "fail*",
+        "fail-derived": "FAIL",
+    }
+    cmap = matplotlib.colors.ListedColormap(palette)
+
+    grid = np.zeros((n_cand, 4), dtype=int)
+    for i, sc in enumerate(scorecards):
+        grid[i, 0] = status_to_code[sc.walls["wall1"].status]
+        grid[i, 1] = status_to_code[sc.walls["wall2"].status]
+        grid[i, 2] = status_to_code[sc.walls["wall3"].status]
+        grid[i, 3] = status_to_code[sc.overall_status]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 6.2), dpi=140, gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    # Panel 1: Exact invariant candidate x wall verdict matrix (no laundering).
+    ax1.imshow(grid, cmap=cmap, vmin=-0.5, vmax=len(STATUS_ORDER) - 0.5, aspect="auto")
+    y_labels = [sc.short_label for sc in scorecards]
+    ax1.set_yticks(np.arange(n_cand))
+    ax1.set_yticklabels(y_labels, fontsize=8.4)
+    ax1.set_xticks([0, 1, 2, 3])
+    ax1.set_xticklabels(["Wall 1\n(LIV / RG)", "Wall 2\n(Spin-2 / GR)", "Wall 3\n(Chiral / EW)", "Joint\nVerdict"], fontsize=8.8)
+    ax1.axvline(2.5, color="white", linewidth=2.4)
+    for r in range(n_cand):
+        sc = scorecards[r]
+        for c, wk in enumerate(("wall1", "wall2", "wall3", "joint")):
+            st = sc.overall_status if wk == "joint" else sc.walls[wk].status
+            mlog = sc.worst_margin_log10 if wk == "joint" else sc.walls[wk].worst_margin_log10
+            label = short_text[st]
+            if st == "fail-derived" and mlog is not None:
+                label = f"FAIL\n10^{mlog:.0f}x" if mlog >= 2.0 else f"FAIL\n10^{mlog:.1f}x"
+            text_color = "#111827" if st in ("pass-assumed", "open") else "white"
+            ax1.text(c, r, label, ha="center", va="center", fontsize=7.0, fontweight="bold", color=text_color)
+    ax1.set_xticks(np.arange(-0.5, 4, 1), minor=True)
+    ax1.set_yticks(np.arange(-0.5, n_cand, 1), minor=True)
+    ax1.grid(which="minor", color="white", linewidth=1.2)
+    ax1.tick_params(which="minor", bottom=False, left=False)
+    ax1.set_title("H13 Wall 4 Joint Scorecard (No-Laundering Lattice)", fontsize=10.5)
+
+    # Panel 2: Companion assumption / open-gate / failure burden panel (ADR 0002).
+    y = np.arange(n_cand)
+    p_ref = np.array([sc.n_pass_reference for sc in scorecards], dtype=float)
+    p_der = np.array([sc.n_pass_derived for sc in scorecards], dtype=float)
+    p_ass = np.array([sc.n_pass_assumed for sc in scorecards], dtype=float)
+    n_opn = np.array([sc.n_open for sc in scorecards], dtype=float)
+    f_ass = np.array([sc.n_fail_assumed for sc in scorecards], dtype=float)
+    f_der = np.array([sc.n_fail_derived for sc in scorecards], dtype=float)
+
+    left = np.zeros(n_cand, dtype=float)
+    for arr, col, lab in (
+        (p_ref, "#1f77b4", "pass-reference"),
+        (p_der, "#2ca02c", "pass-derived"),
+        (p_ass, "#f2c14e", "pass-assumed"),
+        (n_opn, "#94a3b8", "open"),
+        (f_ass, "#fb923c", "fail-assumed"),
+        (f_der, "#dc2626", "fail-derived"),
+    ):
+        ax2.barh(y, arr, left=left, color=col, height=0.68, label=lab, edgecolor="white", linewidth=0.5)
+        left += arr
+
+    ax2.set_yticks(y)
+    ax2.set_yticklabels(["" for _ in scorecards])
+    ax2.invert_yaxis()
+    ax2.set_xlabel("Check count across Walls 1, 2, and 3")
+    ax2.set_title("Companion Check Breakdown (Assumed vs Derived vs Open)", fontsize=10.5)
+    ax2.grid(axis="x", alpha=0.25)
+
+    handles, labels = ax2.get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=6,
+        fontsize=8.2,
+        frameon=True,
+        bbox_to_anchor=(0.55, 0.01),
+    )
+    fig.tight_layout(rect=(0.0, 0.06, 1.0, 1.0))
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
 def run_simulations(out_dir: Path) -> list[Path]:
-    """Generate all fifteen simulation plots into out_dir."""
+    """Generate all sixteen simulation plots into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs = [
         out_dir / "01-lattice-dispersion.png",
@@ -810,6 +916,7 @@ def run_simulations(out_dir: Path) -> list[Path]:
         out_dir / "13-h10-noncubic-icosahedral.png",
         out_dir / "14-h11-nonlinear-deser-ppn.png",
         out_dir / "15-h12-gu-wen-n-type.png",
+        out_dir / "16-h13-wall4-joint-scorecard.png",
     ]
     _plot_lattice_dispersion(outputs[0])
     _plot_double_slit(outputs[1])
@@ -826,4 +933,5 @@ def run_simulations(out_dir: Path) -> list[Path]:
     _plot_h10_noncubic_icosahedral(outputs[12])
     _plot_h11_nonlinear_deser_ppn(outputs[13])
     _plot_h12_gu_wen_n_type(outputs[14])
+    _plot_h13_wall4_joint_scorecard(outputs[15])
     return outputs

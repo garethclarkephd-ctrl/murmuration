@@ -24,12 +24,15 @@ any emergent-substrate proposal must clear to reproduce observed particle physic
 
 ## Current Status and Key Findings
 
-All three walls and protocols (`H01`–`H12`) are implemented, tested (`86/86` `pytest` checks), and scored in
-[research/falsification-matrix.md](research/falsification-matrix.md):
+All three walls, protocols `H01`–`H12`, and the **Wall 4 joint candidate scorecard (`H13`)** are implemented and scored
+in [research/falsification-matrix.md](research/falsification-matrix.md):
 
 - **Wall 1 (`H01`, `H02`):** Inversion-symmetric lattices suppress linear ($n=1$) Lorentz violation, while weak one-loop
   QED running ($\gamma_{\text{QED}} \approx 0.00465$) fails `CRAB_CHERENKOV_1P4PEV` by $18$ orders of magnitude unless a
-  strongly coupled UV fixed point provides $\gamma \ge 1.4046$.
+  strongly coupled UV fixed point provides $\gamma \ge 1.4046$. Literature audit
+  ([research/notes-h02-uv-gamma.md](research/notes-h02-uv-gamma.md)) confirms such exponents exist in CFTs (e.g. planar
+  $\mathcal{N}=4$ SYM at $\lambda \gtrsim 29$) but finds no theory deriving it for the SM electron and photon, so
+  `H02-strong-uv-rg` stays `assumed`.
 - **Wall 2 (`H03`, `H04`, `H07`–`H12`):**
   - *Analogue & scalar metrics (`H03`, `H04`):* Static acoustic metrics ($\gamma_{\text{PPN}} = 0$) predict half of
     general-relativistic solar light deflection ($0.8756\text{ arcsec}$ vs $1.7512\text{ arcsec}$) and fail
@@ -73,9 +76,16 @@ All three walls and protocols (`H01`–`H12`) are implemented, tested (`86/86` `
     periodic $L = 1$ ED checks only the algebra ($n_G = 3$: $\|[H_U, H_J]\| = 815.0$, gap $6.69$). All four full-model
     `H12` gates remain `open`.
 - **Wall 3 (`H05`, `H06`):** Naive local Dirac lattices yield zero net chirality; three Yukawa-coupled mirror
-  generations violate PDG 2024 free-$U$ `EW_OBLIQUE_S` ($\Delta S = 0.6366 > 0.23$; one alone gives $0.2122$). A domain wall carries one net
-  chiral mode, calculated from both its zero modes and the bulk topology in a 2+1D analogue of Kaplan's 4+1D
-  construction. The passes for above-threshold SMG ($g > g_c$) are assumed inputs, not calculated results.
+  generations violate PDG 2024 free-$U$ `EW_OBLIQUE_S` ($\Delta S = 0.6366 > 0.23$; one alone gives $0.2122$). Kaplan's
+  **4+1D domain wall / 3+1D Weyl boundary** (`workbench/domain_wall_4d.py`) carries boundary chiral index $+1$ matching
+  the 4+1D bulk second-Chern difference $+1$ across all 8 3D TRIM with an isotropic Weyl cone (free fermions). Exact
+  1+1D Fidkowski–Kitaev 8-Majorana ED (`workbench/smg_fk.py`) confirms bilinear-free gapping in 1+1D (gap $14.0$, all
+  28 bilinear VEVs $0$); 3+1D `H06-smg-gap` passes remain `assumed` inputs.
+- **Wall 4 joint scorecard (`H13`):** Strict no-laundering aggregation across Walls 1, 2, and 3
+  (`workbench/wall4_scorecard.py`, `outputs/16-h13-wall4-joint-scorecard.png`) evaluates 13 rows (`C01`–`C12`, keeping
+  full-model `C09` Gu–Wen N-type strictly `open` separately from conditional quadratic `C09b`): zero emergent candidates
+  achieve `pass-derived`, bosonic gravity models stay `open` on Wall 3, `C11` clears only as `pass-assumed`, and only
+  the `C12` SM + GR control achieves `pass-reference`.
 
 The matrix labels every scored value `derived`, `assumed`, or `reference`, and leaves unconverged or untested gates
 `open`. An `assumed` pass shows what a model would need, not that it achieves it.
@@ -92,14 +102,14 @@ python -m workbench simulate
 ```
 
 `score --write-matrix` regenerates [research/falsification-matrix.md](research/falsification-matrix.md); `simulate`
-renders fifteen diagnostic figures (`01` through `15`) into `outputs/` (gitignored by default).
+renders sixteen diagnostic figures (`01` through `16`) into `outputs/` (gitignored by default).
 
 ## Repository Layout
 
-- `workbench/` — Deterministic physics, scoring, and plotting modules (`lattice.py`, `rg_flow.py`, `gravity.py`, `lattice_spin2.py`, `rank2_gauge.py`, `matter_coupling.py`, `noncubic_gauge.py`, `nonlinear_deser.py`, `gu_wen_n_type.py`, `fermions.py`, `bounds.py`, `scoring.py`, `plots.py`, `cli.py`).
+- `workbench/` — Deterministic physics, scoring, and plotting modules (`lattice.py`, `rg_flow.py`, `gravity.py`, `lattice_spin2.py`, `rank2_gauge.py`, `matter_coupling.py`, `noncubic_gauge.py`, `nonlinear_deser.py`, `gu_wen_n_type.py`, `fermions.py`, `domain_wall_4d.py`, `smg_fk.py`, `wall4_scorecard.py`, `bounds.py`, `scoring.py`, `plots.py`, `cli.py`).
 - `tests/` — Unit, analytical-limit, and CLI integration tests (`pytest`).
-- `research/` — Graduate-level literature syntheses (`01`–`04`) and the generated `falsification-matrix.md`.
-- `docs/specs/` — Standalone quantitative falsification protocols (`H01`–`H12`).
+- `research/` — Graduate-level literature syntheses (`01`–`04`, `notes-h02-uv-gamma.md`) and the generated `falsification-matrix.md`.
+- `docs/specs/` — Standalone quantitative falsification protocols (`H01`–`H13`).
 
 ## Licence
 

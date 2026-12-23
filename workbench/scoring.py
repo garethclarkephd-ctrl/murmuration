@@ -36,10 +36,13 @@ from workbench.bounds import (
     evaluate_lower_bound,
     evaluate_upper_bound,
 )
+from workbench.domain_wall_4d import (
+    domain_wall_4d_chiral_index,
+    evaluate_weyl_cone_dispersion_4d,
+)
 from workbench.fermions import (
     MIRROR_DOUBLETS_PER_GENERATION,
     check_u1y_cubic_anomaly,
-    domain_wall_chiral_index,
     evaluate_yukawa_mirror_oblique_s,
     naive_dirac_dispersion,
     smg_fidkowski_kitaev_gap,
@@ -80,10 +83,15 @@ from workbench.rg_flow import (
     evolve_speed_split,
     required_anomalous_dimension,
 )
+from workbench.smg_fk import evaluate_fk_0d
+from workbench.wall4_scorecard import (
+    evaluate_wall4_scorecard,
+    format_wall4_markdown,
+)
 
 
 def run_all_scores() -> list[CheckResult]:
-    """Evaluate the H01-H12 models against their experimental and consistency bounds."""
+    """Evaluate the H01-H13 models against their experimental and consistency bounds."""
     results: list[CheckResult] = []
 
     # H01-symmetric-planck: inversion-symmetric lattice at a = l_Pl kills linear n=1 LIV
@@ -123,13 +131,18 @@ def run_all_scores() -> list[CheckResult]:
     # H02-strong-uv-rg: same UV split delta_UV = 0.1 run with strong UV anomalous dimension gamma = 1.5.
     delta_lep_strong = evolve_speed_split(0.1, mu_ir=100.0, lambda_uv=E_PL_GEV, gamma=1.5)
     delta_crab_strong = evolve_speed_split(0.1, mu_ir=1.4e6, lambda_uv=E_PL_GEV, gamma=1.5)
+    h02_strong_note = (
+        "gamma = 1.5 is assumed; exponents of this size occur in some strongly coupled CFTs "
+        "(planar N=4 SYM at lambda >= 29 with SU(4)_R preserved), but no theory containing the electron "
+        "and photon is known to produce it (see research/notes-h02-uv-gamma.md)"
+    )
     results.append(
         evaluate_upper_bound(
             "H02-strong-uv-rg",
             LEP_SYNCHROTRON,
             delta_lep_strong,
             basis="assumed",
-            basis_note="gamma = 1.5 is chosen above the required threshold; no fixed point is calculated",
+            basis_note=h02_strong_note,
         )
     )
     results.append(
@@ -138,7 +151,7 @@ def run_all_scores() -> list[CheckResult]:
             CRAB_CHERENKOV_1P4PEV,
             delta_crab_strong,
             basis="assumed",
-            basis_note="gamma = 1.5 is chosen above the required threshold; no fixed point is calculated",
+            basis_note=h02_strong_note,
         )
     )
 
@@ -156,20 +169,23 @@ def run_all_scores() -> list[CheckResult]:
     results.append(evaluate_lower_bound("H04-spin2-gr", GW_TENSOR_POLARIZATIONS, 2.0, basis="reference"))
     results.append(evaluate_upper_bound("H04-spin2-gr", GW170817_SPEED, 0.0, basis="reference"))
 
-    # H05: Nielsen-Ninomiya lattice doubling vs Kaplan domain-wall chiral boundary mode.
+    # H05: Nielsen-Ninomiya lattice doubling vs Kaplan 4+1D domain-wall 3+1D Weyl boundary mode.
     sm_gen = [(6, 1.0 / 6.0), (3, -2.0 / 3.0), (3, 1.0 / 3.0), (2, -0.5), (1, 1.0)]
     sm_anomaly = check_u1y_cubic_anomaly(sm_gen)
     naive = naive_dirac_dispersion(np.linspace(-math.pi, math.pi, 101))
-    dw = domain_wall_chiral_index(m_first=-0.8, m_second=0.8, n_fifth=24, wilson_r=1.0)
+    dw4 = domain_wall_4d_chiral_index(m_first=-0.8, m_second=0.8, n_fifth=24, wilson_r=1.0)
     results.append(evaluate_lower_bound("H05-naive-lattice", NET_CHIRAL_INDEX, float(naive.net_chirality), basis="derived"))
     results.append(evaluate_upper_bound("H05-naive-lattice", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
     results.append(
         evaluate_lower_bound(
             "H05-domain-wall",
             NET_CHIRAL_INDEX,
-            float(abs(dw.boundary_index)),
+            float(abs(dw4.boundary_index)),
             basis="derived",
-            basis_note="calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated",
+            basis_note=(
+                "calculated for a 4+1D bulk with a 3+1D Weyl wall (matching 2nd Chern difference = +1 across all 8 "
+                "3D TRIM), free fermions without dynamical gauge fields"
+            ),
         )
     )
     results.append(evaluate_upper_bound("H05-domain-wall", CHIRAL_GAUGE_ANOMALY_U1Y3, sm_anomaly, basis="derived"))
@@ -193,7 +209,10 @@ def run_all_scores() -> list[CheckResult]:
             EW_OBLIQUE_S,
             smg.delta_oblique_s,
             basis="assumed",
-            basis_note="zero is set by hand; the threshold model does not calculate Delta S",
+            basis_note=(
+                "zero is set by hand; 1+1D Fidkowski-Kitaev ED (workbench/smg_fk.py) demonstrates bilinear-free "
+                "gapping in 1+1D but does not calculate 3+1D Delta S"
+            ),
         )
     )
     results.append(
@@ -202,7 +221,7 @@ def run_all_scores() -> list[CheckResult]:
             Z_POLE_N_NU,
             smg.delta_n_nu,
             basis="assumed",
-            basis_note="zero is set by hand; the threshold model does not calculate Delta N_nu",
+            basis_note="zero is set by hand; 1+1D Fidkowski-Kitaev ED does not calculate 3+1D Delta N_nu",
         )
     )
     results.append(
@@ -211,7 +230,7 @@ def run_all_scores() -> list[CheckResult]:
             NET_CHIRAL_INDEX,
             1.0,
             basis="assumed",
-            basis_note="the index of 1 is set by hand",
+            basis_note="the 3+1D index of 1 is set by hand; exact 8-Majorana gapping is verified only in 1+1D",
         )
     )
 
@@ -759,6 +778,10 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
     h12_hs_32 = hilbert_space_report(n_g=3, lattice_size=2)
     h12_ed2 = exact_diag_l1_n_type(2)
     h12_ed3 = exact_diag_l1_n_type(3)
+    dw4_s = domain_wall_4d_chiral_index(m_first=-0.8, m_second=0.8, n_fifth=24, wilson_r=1.0)
+    weyl_s = evaluate_weyl_cone_dispersion_4d(n_fifth=20, m0=0.8, wilson_r=1.0)
+    fk0_s = evaluate_fk_0d(1.0)
+    wall4_md = format_wall4_markdown(evaluate_wall4_scorecard(results))
     lines.extend(
         [
             "",
@@ -852,7 +875,15 @@ def format_matrix_markdown(results: Sequence[CheckResult]) -> str:
             f"{evaluate_yukawa_mirror_oblique_s(12):.4f}$ (versus PDG 2024 free-$U$ `EW_OBLIQUE_S` $\\le "
             f"{EW_OBLIQUE_S.limit_value:.2f}$, failing by $2.77\\times$); one generation alone gives "
             f"${evaluate_yukawa_mirror_oblique_s(MIRROR_DOUBLETS_PER_GENERATION):.4f}$ (marginally below $0.23$). "
-            f"The SMG threshold model opens a mirror gap at $g = 1.8\\,g_c$ and assumes $\\Delta S = 0$.",
+            f"In 4+1D free-fermion Kaplan domain-wall calculations (`workbench/domain_wall_4d.py`), the $s = 0$ wall "
+            f"carries boundary Weyl index `{dw4_s.boundary_index}` matching the 4+1D bulk 2nd-Chern difference "
+            f"`{dw4_s.bulk_index}` with isotropic 3+1D Weyl speed $v = {weyl_s.mean_velocity:.6f}$ (max anisotropy "
+            f"${weyl_s.max_velocity_anisotropy:.2e}$). Exact 1+1D Fidkowski-Kitaev 8-Majorana ED (`workbench/smg_fk.py`) "
+            f"confirms a unique gapped symmetric singlet at $w = 1$ (ground energy `{fk0_s.ground_energy:.1f}`, gap "
+            f"`{fk0_s.gap:.1f}`, max bilinear VEV `{fk0_s.max_bilinear:.1e}`), while 3+1D `H06-smg-gap` passes remain "
+            f"`assumed` inputs.",
+            "",
+            wall4_md,
             "",
         ]
     )

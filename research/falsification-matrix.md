@@ -96,12 +96,12 @@ Assumed values:
 
 - `H01-asymmetric-gut` / `GRB_LIV_N1`: the linear dispersion scale is set equal to the chosen 1e16 GeV cutoff.
 - `H01-asymmetric-gut` / `GRB_LIV_N1_CONSERVATIVE`: the linear dispersion scale is set equal to the chosen 1e16 GeV cutoff.
-- `H02-strong-uv-rg` / `LEP_SYNCHROTRON`: gamma = 1.5 is chosen above the required threshold; no fixed point is calculated.
-- `H02-strong-uv-rg` / `CRAB_CHERENKOV_1P4PEV`: gamma = 1.5 is chosen above the required threshold; no fixed point is calculated.
+- `H02-strong-uv-rg` / `LEP_SYNCHROTRON`: gamma = 1.5 is assumed; exponents of this size occur in some strongly coupled CFTs (planar N=4 SYM at lambda >= 29 with SU(4)_R preserved), but no theory containing the electron and photon is known to produce it (see research/notes-h02-uv-gamma.md).
+- `H02-strong-uv-rg` / `CRAB_CHERENKOV_1P4PEV`: gamma = 1.5 is assumed; exponents of this size occur in some strongly coupled CFTs (planar N=4 SYM at lambda >= 29 with SU(4)_R preserved), but no theory containing the electron and photon is known to produce it (see research/notes-h02-uv-gamma.md).
 - `H06-yukawa-mirror` / `Z_POLE_N_NU`: one light mirror neutrino is assumed for each of three mirror generations.
-- `H06-smg-gap` / `EW_OBLIQUE_S`: zero is set by hand; the threshold model does not calculate Delta S.
-- `H06-smg-gap` / `Z_POLE_N_NU`: zero is set by hand; the threshold model does not calculate Delta N_nu.
-- `H06-smg-gap` / `NET_CHIRAL_INDEX`: the index of 1 is set by hand.
+- `H06-smg-gap` / `EW_OBLIQUE_S`: zero is set by hand; 1+1D Fidkowski-Kitaev ED (workbench/smg_fk.py) demonstrates bilinear-free gapping in 1+1D but does not calculate 3+1D Delta S.
+- `H06-smg-gap` / `Z_POLE_N_NU`: zero is set by hand; 1+1D Fidkowski-Kitaev ED does not calculate 3+1D Delta N_nu.
+- `H06-smg-gap` / `NET_CHIRAL_INDEX`: the 3+1D index of 1 is set by hand; exact 8-Majorana gapping is verified only in 1+1D.
 - `H07-induced-gravity` / `GW_TENSOR_POLARIZATIONS`: the Lorentzian background metric is an input; one-loop matter induces 1/G, not the spin-2 field.
 - `H07-lattice-spin2-tuned` / `GW_TENSOR_POLARIZATIONS`: two separate couplings (g_E = 157.61, g_T = 47.29) are tuned by hand to criticality (failing B2 +-1% protection), splitting [100] tensor speeds (0.728 vs 0.787), while the uniform vacuum is already unstable at q = (0, 0, pi) (B5 min eig -4.00).
 - `H08-rank2-vector-isotropic` / `GW_LINEAR_BIREFRINGENCE`: u_E = u_T and j_E = j_T are set by hand; cubic O_h symmetry does not force E_g = T_2g.
@@ -110,7 +110,7 @@ Assumed values:
 
 Limits on derived values:
 
-- `H05-domain-wall` / `NET_CHIRAL_INDEX`: calculated for a 2+1D bulk with a 1+1D wall, free fermions; Kaplan's 4+1D case is not calculated.
+- `H05-domain-wall` / `NET_CHIRAL_INDEX`: calculated for a 4+1D bulk with a 3+1D Weyl wall (matching 2nd Chern difference = +1 across all 8 3D TRIM), free fermions without dynamical gauge fields.
 - `H07-induced-gravity` / `INDUCED_G_SIGN`: positive across all tested minimal-coupling field contents, though minimal SM passes by near-cancellation (N = 4 + 45 - 48 = 1) and non-minimal scalar couplings can flip the sign.
 - `H07-induced-gravity` / `VACUUM_ENERGY`: evaluated for minimal SM with hard proper-time cutoff; across all tested field contents and cutoff shapes |rho_vac| spans 1.70e+75 to 6.20e+78 GeV^4, with EW and QCD condensates omitted.
 - `H07-lattice-spin2-shared` / `GW_TENSOR_POLARIZATIONS`: at g = g_T^c = 47.29 (ma = 0.5, L = 32, converged at L = 48), T_2 goes gapless before E (g_E^c = 157.61), giving only one helicity-2 mode along [100]; fails +-1% protection (B2) and uniform-vacuum stability (B5 min eig -0.50 at q = (0, 0, pi)).
@@ -158,4 +158,24 @@ Wall 2 nonlinear self-interaction & Deser closure (`H11`): linearized Fierz-Paul
 
 Wall 2 Gu-Wen (2012) N-type model (`H12`, primary LaTeX audit of `arXiv:0907.1203`): at generic momentum `(0.7, 1.3, 2.1)`, `[Q, eta]` vanishes (`9.16e-16`), `V_g Q^T = 0` (`3.26e-16`), while `[Q, rho]` (`4.63`) and `[eta, A_J]` (`4.46`) confirm `[H_U, H_g] != 0` and `[H_U, H_J] != 0`. In the uncontrolled quadratic spin-wave expansion with fine-tuned `j_T = j_E`, exact trace invariants confirm 4 zero modes (char-poly tail `1.08e-09` over `12^3` momenta) and 2 isotropic linear modes near `(pi, pi, pi)` (`c = 1.0000`, `n = 1.0000`), though unprojected `A` retains a permanent conformal-factor negative eigenvalue `-0.25` (`V_g` min `-5.00`). Generic cubic coupling `j_T = 2 j_E` splits `[100]` modes by `34.3%` (failing `GW_LINEAR_BIREFRINGENCE`) and breaks `eta^T A_J eta = 0`, activating a tachyonic `[111]` branch (`w^2/q_comp^2 = -0.998`). Full `L >= 2` ED is classically intractable (`n_G = 2`: `2^48` states, `4.50` PB; `n_G = 3`: `10^{22.9}` states); periodic `L = 1` ED tests only the algebra (accidentally commuting at `n_G = 2`, strongly non-commuting at `n_G = 3`: `||[H_U, H_J]|| = 815.0`, `||[H_U, H_g]|| = 164.3`, gap `6.69`). All four full-model `H12` gates remain `open`.
 
-Wall 3 mirror-fermion decoupling: three Yukawa mirror generations (12 doublets) give $\Delta S = 0.6366$ (versus PDG 2024 free-$U$ `EW_OBLIQUE_S` $\le 0.23$, failing by $2.77\times$); one generation alone gives $0.2122$ (marginally below $0.23$). The SMG threshold model opens a mirror gap at $g = 1.8\,g_c$ and assumes $\Delta S = 0$.
+Wall 3 mirror-fermion decoupling: three Yukawa mirror generations (12 doublets) give $\Delta S = 0.6366$ (versus PDG 2024 free-$U$ `EW_OBLIQUE_S` $\le 0.23$, failing by $2.77\times$); one generation alone gives $0.2122$ (marginally below $0.23$). In 4+1D free-fermion Kaplan domain-wall calculations (`workbench/domain_wall_4d.py`), the $s = 0$ wall carries boundary Weyl index `1` matching the 4+1D bulk 2nd-Chern difference `1` with isotropic 3+1D Weyl speed $v = 1.000000$ (max anisotropy $4.44e-07$). Exact 1+1D Fidkowski-Kitaev 8-Majorana ED (`workbench/smg_fk.py`) confirms a unique gapped symmetric singlet at $w = 1$ (ground energy `-14.0`, gap `14.0`, max bilinear VEV `0.0e+00`), while 3+1D `H06-smg-gap` passes remain `assumed` inputs.
+
+## Wall 4 Joint Candidate Scorecard (Protocol H13)
+
+Strict no-laundering aggregation across Walls 1, 2, and 3: `fail-derived > fail-assumed > open > pass-assumed > pass-derived > pass-reference`. An `assumed` pass never overrides a `derived` failure, and unmodeled sectors score `open`.
+
+| Candidate | Wall 1 | Wall 2 | Wall 3 | Joint | Worst margin | Binding check |
+| --- | --- | --- | --- | --- | --- | --- |
+| `C01-asymmetric-lattice` | fail-assumed | fail-derived | fail-derived | **fail-derived** | `10^4.6x` | `H03-static-acoustic/CASSINI_PPN_GAMMA` |
+| `C02-symmetric-lattice-weak-qed` | fail-derived | fail-derived | fail-derived | **fail-derived** | `10^18.1x` | `H02-weak-qed-rg/CRAB_CHERENKOV_1P4PEV` |
+| `C03-acoustic-bec-superfluid` | fail-derived | fail-derived | fail-derived | **fail-derived** | `10^18.1x` | `H02-weak-qed-rg/CRAB_CHERENKOV_1P4PEV` |
+| `C04-sakharov-induced-gravity` | fail-derived | fail-derived | pass-derived | **fail-derived** | `10^125.1x` | `H07-induced-gravity/VACUUM_ENERGY` |
+| `C05-lattice-spin2-rpa` | pass-derived | fail-derived | fail-derived | **fail-derived** | `10^0.3x` | `H07-lattice-spin2-shared/GW_TENSOR_POLARIZATIONS` |
+| `C06-rank2-vector-cubic` | fail-derived | fail-derived | open | **fail-derived** | `10^18.1x` | `H02-weak-qed-rg/CRAB_CHERENKOV_1P4PEV` |
+| `C07-rank2-icosahedral` | fail-derived | fail-derived | open | **fail-derived** | `10^18.1x` | `H02-weak-qed-rg/CRAB_CHERENKOV_1P4PEV` |
+| `C08-gu-wen-l-type` | open | fail-derived | open | **fail-derived** | `10^2.0x` | `H08-gu-wen-l-type/GW_DISPERSION_INDEX` |
+| `C09-gu-wen-n-type` | open | open | open | **open** | `n/a` | `unmodeled` |
+| `C09b-gu-wen-n-type-quad` | open | fail-derived | open | **fail-derived** | `10^14.5x` | `H12-gu-wen-n-type-quadratic-aniso/GW_LINEAR_BIREFRINGENCE` |
+| `C10-domain-wall-yukawa` | pass-derived | open | fail-derived | **fail-derived** | `10^0.4x` | `H06-yukawa-mirror/EW_OBLIQUE_S` |
+| `C11-smg-strong-uv-ideal` | pass-assumed | pass-assumed | pass-assumed | **pass-assumed** | `n/a` | `H02-strong-uv-rg/LEP_SYNCHROTRON` |
+| `C12-sm-plus-gr-control` | pass-reference | pass-reference | pass-reference | **pass-reference** | `n/a` | `H04-spin2-gr/GW170817_SPEED` |

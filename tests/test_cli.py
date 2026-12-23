@@ -61,6 +61,10 @@ def test_cli_score_writes_falsification_matrix(tmp_path: Path) -> None:
         "STRONG_FIELD_MERGER",
         "H12-gu-wen-n-type",
         "H12-gu-wen-n-type-quadratic-aniso",
+        "Wall 4 Joint Candidate Scorecard (Protocol H13)",
+        "C01-asymmetric-lattice",
+        "C11-smg-strong-uv-ideal",
+        "C12-sm-plus-gr-control",
     ):
         assert token in text, f"Missing expected matrix token: {token}"
     assert "| pass |" in text
@@ -122,7 +126,9 @@ def test_every_score_states_its_basis() -> None:
     assert all(r.basis_note for r in results if r.basis == "assumed")
     index = next(r for r in results if (r.model_id, r.bound_id) == ("H05-domain-wall", "NET_CHIRAL_INDEX"))
     assert index.basis == "derived"
-    assert "2+1D" in index.basis_note
+    assert "4+1D" in index.basis_note
+    assert "3+1D" in index.basis_note
+    assert "free fermions" in index.basis_note
 
 
 def test_committed_matrix_matches_generator() -> None:
@@ -146,7 +152,7 @@ def test_matrix_reports_basis_and_mirror_generation_count() -> None:
     assert "one generation alone gives $0.2122$" in text
 
 
-def test_cli_simulate_generates_all_fifteen_plots(tmp_path: Path) -> None:
+def test_cli_simulate_generates_all_sixteen_plots(tmp_path: Path) -> None:
     out_dir = tmp_path / "plots"
     rc = main(["simulate", "--out-dir", str(out_dir)])
     assert rc == 0
@@ -166,6 +172,7 @@ def test_cli_simulate_generates_all_fifteen_plots(tmp_path: Path) -> None:
         "13-h10-noncubic-icosahedral.png",
         "14-h11-nonlinear-deser-ppn.png",
         "15-h12-gu-wen-n-type.png",
+        "16-h13-wall4-joint-scorecard.png",
     ]
     for name in expected:
         p = out_dir / name

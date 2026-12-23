@@ -34,12 +34,12 @@ the boundary chiral gauge anomaly, so exact cancellation of $|\operatorname{Tr}[
 generation (`workbench/fermions.py::check_u1y_cubic_anomaly`) remains mandatory (`H05-domain-wall` passes
 `CHIRAL_GAUGE_ANOMALY_U1Y3`).
 
-`workbench/fermions.py::domain_wall_chiral_index` calculates the `NET_CHIRAL_INDEX` value in two independent ways: from
-the chirality of the zero modes on one wall, and from the difference in bulk Chern number across it. Both give $+1$ for
-this kink, and the opposite wall carries $-1$, so the closed system still has zero net chirality as Nielsen-Ninomiya
-requires. The controls behave as expected: no kink gives $0$, a reversed kink gives $-1$, and a mass beyond every
-topological window gives $0$. The calculation uses a $2+1$D bulk with a $1+1$D wall and free fermions. It illustrates
-Kaplan's mechanism but does not calculate the $4+1$D case or include dynamical gauge fields.
+`workbench/fermions.py::domain_wall_chiral_index` calculates the 2+1D analogue (`NET_CHIRAL_INDEX = +1` from both wall
+zero modes and bulk first-Chern difference). `workbench/domain_wall_4d.py::domain_wall_4d_chiral_index` now extends
+this directly to Kaplan's full **4+1D bulk / 3+1D Weyl boundary** construction: across all 8 3D TRIM points it yields
+wall index $+1$ matching the 4+1D bulk second-Chern difference $+1$ (and $-1$ on the anti-wall, preserving zero net
+chirality in the closed system), with an isotropic 3+1D Weyl cone ($v = 1.0000$, max anisotropy $4.4 \times 10^{-7}$ at
+$N_5 = 20, m_0 = 0.8$). The calculation still uses free fermions without dynamical gauge fields.
 
 ## 3. Mirror Fermions Versus Symmetric Mass Generation
 
@@ -56,9 +56,12 @@ assumed to contain a light neutrino.
 Symmetric Mass Generation (SMG), introduced by Fidkowski and Kitaev (2010) for $N_f = 8$ Majorana modes and extended
 to $16$-Weyl anomaly-free Standard Model generations by Wang and You (2022), uses strong multi-fermion interactions
 above a critical coupling $g > g_c$ to gap the mirror sector without bilinear condensates. In the effective threshold
-model `workbench/fermions.py::smg_fidkowski_kitaev_gap`, $g > g_c$ opens $\Delta_{\text{SMG}} > 0$. The
-model assumes $\Delta S = 0$ and $\Delta N_\nu = 0$ rather than calculating them, so the `H06-smg-gap` passes state what
-SMG must deliver, not a verified result.
+model `workbench/fermions.py::smg_fidkowski_kitaev_gap`, $g > g_c$ opens $\Delta_{\text{SMG}} > 0$. Exact
+diagonalization of the 1+1D Fidkowski-Kitaev 8-Majorana Hamiltonian (`workbench/smg_fk.py`) confirms that the
+$\mathrm{Spin}(7)$-invariant quartic term $W$ uniquely gaps one site at $w > 0$ (ground energy $-14$, gap $14$, all 28
+bilinear VEVs identically $0$) and smoothly connects the two free dimerised phases in 2- and 4-site chains without a
+finite $W_c$. However, it computes nothing in $3+1$D: the `H06-smg-gap` passes for $\Delta S = 0$, $\Delta N_\nu = 0$,
+and 3+1D chiral index remain `assumed` inputs showing what SMG must deliver, not a verified electroweak result.
 
 ## 4. Wall 3 Summary
 
