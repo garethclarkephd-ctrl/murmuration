@@ -1,12 +1,65 @@
-"""Wall 2 physics models: PPN light bending, 1D Painleve-Gullstrand sonic horizon, and BEC backreaction."""
+"""Wall 2 physics models: PPN light bending, sonic horizon, BEC backreaction, and Sakharov induced gravity."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 import math
+from typing import Literal
 import numpy as np
 
-from workbench.bounds import GM_SUN_OVER_C2_M, R_SUN_M
+from workbench.bounds import E_PL_GEV, GM_SUN_OVER_C2_M, R_SUN_M
 
 RAD_TO_ARCSEC: float = (180.0 * 3600.0) / math.pi
+CutoffShape = Literal["hard", "smooth"]
+
+
+@dataclass(frozen=True)
+class MatterFieldContent:
+    """Minimally coupled flat-space field multiplicities for one-loop Sakharov induced gravity."""
+
+    name: str
+    n_real_scalars: int
+    n_weyl_fermions: int
+    n_gauge_vectors: int
+
+
+@dataclass(frozen=True)
+class InducedGravityResult:
+    """One-loop proper-time induced Newton constant and vacuum-energy evaluation (H07 Part A)."""
+
+    content_name: str
+    cutoff_shape: CutoffShape
+    include_vectors: bool
+    n_eff: float
+    inv_g_sign: int
+    n_boson_dof: int
+    n_fermion_dof: int
+    cutoff_gev: float | None
+    cutoff_over_planck: float | None
+    rho_vac_abs_gev4: float | None
+    tensor_polarizations: int
+
+
+SINGLE_SCALAR_CONTENT = MatterFieldContent(
+    name="single-scalar",
+    n_real_scalars=1,
+    n_weyl_fermions=0,
+    n_gauge_vectors=0,
+)
+
+# Standard Model: complex Higgs doublet (4 real scalars), 3 x 15 = 45 Weyl fermions, SU(3)xSU(2)xU(1) = 12 vectors.
+SM_NO_NU_R_CONTENT = MatterFieldContent(
+    name="sm-no-nu-r",
+    n_real_scalars=4,
+    n_weyl_fermions=45,
+    n_gauge_vectors=12,
+)
+
+SM_WITH_3NU_R_CONTENT = MatterFieldContent(
+    name="sm-with-3nu-r",
+    n_real_scalars=4,
+    n_weyl_fermions=48,
+    n_gauge_vectors=12,
+)
 
 
 @dataclass(frozen=True)
@@ -211,3 +264,95 @@ def bec_yukawa_potential(
     phi_newton = -g_eff / r_arr
     phi_yukawa = phi_newton * np.exp(-r_arr / healing_length)
     return phi_yukawa, phi_newton
+
+
+def _seeley_dewitt_a1_over_r(
+    bundle_rank: int,
+    endomorphism_trace_over_r: Fraction,
+    loop_factor: Fraction,
+) -> Fraction:
+    """Return exact rational loop_factor * tr(R/6 * I - E) / R for a 4D Laplace-type operator Delta = -nabla^2 + E."""
+    return loop_factor * (Fraction(bundle_rank, 6) - endomorphism_trace_over_r)
+
+
+def heat_kernel_curvature_weights() -> tuple[float, float, float]:
+    """Derive per-field induced-1/G weights (w_0, w_{1/2}, w_1) from 4D Seeley-DeWitt heat-kernel traces."""
+    # Minimally coupled real scalar: rank 1, E = 0, bosonic determinant sign +1 -> c_R = +1/6.
+    c_r_scalar = _seeley_dewitt_a1_over_r(
+        bundle_rank=1, endomorphism_trace_over_r=Fraction(0), loop_factor=Fraction(1)
+    )
+    # 2-component Weyl spinor = 1/2 of 4-component Dirac Lichnerowicz D^2 = -nabla^2 + (R/4) I_4, fermionic sign -1.
+    c_r_weyl = _seeley_dewitt_a1_over_r(
+        bundle_rank=4, endomorphism_trace_over_r=Fraction(1), loop_factor=Fraction(-1, 2)
+    )
+    # Feynman-gauge vector: 1-form (-delta^mu_nu nabla^2 + R^mu_nu, tr E = R) plus two fermionic FP scalar ghosts.
+    c_r_vec = _seeley_dewitt_a1_over_r(
+        bundle_rank=4, endomorphism_trace_over_r=Fraction(1), loop_factor=Fraction(1)
+    ) + 2 * _seeley_dewitt_a1_over_r(
+        bundle_rank=1, endomorphism_trace_over_r=Fraction(0), loop_factor=Fraction(-1)
+    )
+    return (float(c_r_scalar / c_r_scalar), float(c_r_weyl / c_r_scalar), float(c_r_vec / c_r_scalar))
+
+
+def evaluate_sakharov_induced_gravity(
+    content: MatterFieldContent,
+    cutoff_shape: CutoffShape = "hard",
+    include_vectors: bool = True,
+    e_pl_gev: float = E_PL_GEV,
+) -> InducedGravityResult:
+    """Evaluate one-loop proper-time induced 1/G cutoff and vacuum energy density for a matter multiplet."""
+    if content.n_real_scalars < 0 or content.n_weyl_fermions < 0 or content.n_gauge_vectors < 0:
+        raise ValueError("Field multiplicities must be non-negative")
+    if cutoff_shape not in ("hard", "smooth"):
+        raise ValueError(f"cutoff_shape must be 'hard' or 'smooth', got {cutoff_shape!r}")
+    if e_pl_gev <= 0.0:
+        raise ValueError(f"e_pl_gev must be positive, got {e_pl_gev}")
+
+    w0, w12, w1 = heat_kernel_curvature_weights()
+    n_vec = content.n_gauge_vectors if include_vectors else 0
+    n_eff = w0 * content.n_real_scalars + w12 * content.n_weyl_fermions + w1 * n_vec
+    inv_g_sign = 1 if n_eff > 0.0 else (-1 if n_eff < 0.0 else 0)
+
+    n_boson_dof = content.n_real_scalars + 2 * n_vec
+    n_fermion_dof = 2 * content.n_weyl_fermions
+
+    if n_eff > 0.0:
+        # Both hard s >= 1/Lambda^2 and smooth exp(-1/(s Lambda^2)) give int s^-2 f(s Lambda^2) ds = Lambda^2.
+        cutoff_over_planck = math.sqrt(12.0 * math.pi / n_eff)
+        cutoff_gev = cutoff_over_planck * e_pl_gev
+        c_shape = 0.5 if cutoff_shape == "hard" else 1.0
+        rho_vac_abs_gev4 = c_shape * abs(n_boson_dof - n_fermion_dof) * (cutoff_gev**4) / (32.0 * math.pi**2)
+    else:
+        cutoff_over_planck = None
+        cutoff_gev = None
+        rho_vac_abs_gev4 = None
+
+    return InducedGravityResult(
+        content_name=content.name,
+        cutoff_shape=cutoff_shape,
+        include_vectors=include_vectors,
+        n_eff=n_eff,
+        inv_g_sign=inv_g_sign,
+        n_boson_dof=n_boson_dof,
+        n_fermion_dof=n_fermion_dof,
+        cutoff_gev=cutoff_gev,
+        cutoff_over_planck=cutoff_over_planck,
+        rho_vac_abs_gev4=rho_vac_abs_gev4,
+        tensor_polarizations=2,
+    )
+
+
+def run_h07_part_a_sweep(e_pl_gev: float = E_PL_GEV) -> list[InducedGravityResult]:
+    """Run all ten pre-registered H07 Part A field-content, vector-inclusion, and cutoff-shape evaluations."""
+    results: list[InducedGravityResult] = []
+    for content in (SINGLE_SCALAR_CONTENT, SM_NO_NU_R_CONTENT, SM_WITH_3NU_R_CONTENT):
+        for shape in ("hard", "smooth"):
+            results.append(
+                evaluate_sakharov_induced_gravity(content, cutoff_shape=shape, include_vectors=True, e_pl_gev=e_pl_gev)
+            )
+    for content in (SM_NO_NU_R_CONTENT, SM_WITH_3NU_R_CONTENT):
+        for shape in ("hard", "smooth"):
+            results.append(
+                evaluate_sakharov_induced_gravity(content, cutoff_shape=shape, include_vectors=False, e_pl_gev=e_pl_gev)
+            )
+    return results

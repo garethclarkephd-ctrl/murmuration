@@ -13,11 +13,15 @@ from workbench.bounds import (
     GRB_LIV_N1,
     GRB_LIV_N2,
     GW170817_SPEED,
+    GW_EXTRA_POLARIZATIONS,
     GW_TENSOR_POLARIZATIONS,
+    INDUCED_G_SIGN,
     LEP_SYNCHROTRON,
     M_E_GEV,
     NET_CHIRAL_INDEX,
+    RHO_VAC_OBS_GEV4,
     R_SUN_M,
+    VACUUM_ENERGY,
     VLBI_SOLAR_DEFLECTION,
     Z_POLE_N_NU,
     evaluate_lower_bound,
@@ -63,6 +67,9 @@ def test_wall1_limits_match_published_values() -> None:
     assert math.isclose(GRB_LIV_N2.limit_value, 6.0e-8 * E_PL_GEV, rel_tol=1e-12)
     # Altschul 2009 (arXiv:0905.4346): |kappa_tr - (4/3) c_00| < 5e-15.
     assert math.isclose(LEP_SYNCHROTRON.limit_value, 5.0e-15, rel_tol=1e-12)
+    # Fermi GRB 090510 (Abdo et al. 2009, Nature 462, 331): E_QG,1 > 1.2 E_Pl.
+    from workbench.bounds import GRB_LIV_N1_CONSERVATIVE
+    assert math.isclose(GRB_LIV_N1_CONSERVATIVE.limit_value, 1.2 * E_PL_GEV, rel_tol=1e-12)
 
 
 def test_non_positive_energy_raises() -> None:
@@ -88,8 +95,10 @@ def test_wall2_ppn_and_gw_bounds_values_and_scoring() -> None:
 
 
 def test_wall3_electroweak_and_anomaly_bounds_values_and_scoring() -> None:
-    assert math.isclose(Z_POLE_N_NU.limit_value, 3.0 - (2.9840 - 2 * 0.0082), rel_tol=1e-9)
-    assert math.isclose(EW_OBLIQUE_S.limit_value, 0.18, rel_tol=1e-12)
+    # PDG 2024 / Janot & Jadach (2020): N_nu = 2.9963 +/- 0.0074 -> one-sided 2-sigma extra species = +0.0111.
+    assert math.isclose(Z_POLE_N_NU.limit_value, (2.9963 + 2 * 0.0074) - 3.0, rel_tol=1e-9)
+    # PDG 2024 free-U oblique fit: S = 0.03 +/- 0.10 -> 2-sigma upper limit 0.23.
+    assert math.isclose(EW_OBLIQUE_S.limit_value, 0.23, rel_tol=1e-12)
     assert math.isclose(CHIRAL_GAUGE_ANOMALY_U1Y3.limit_value, 1e-12, rel_tol=1e-12)
     assert math.isclose(NET_CHIRAL_INDEX.limit_value, 1.0, rel_tol=1e-12)
 
@@ -99,3 +108,23 @@ def test_wall3_electroweak_and_anomaly_bounds_values_and_scoring() -> None:
     assert evaluate_upper_bound("H06-smg-gap", EW_OBLIQUE_S, 0.0).status == "pass"
     assert evaluate_upper_bound("H06-smg-gap", Z_POLE_N_NU, 0.0).status == "pass"
     assert evaluate_upper_bound("H05-domain-wall", CHIRAL_GAUGE_ANOMALY_U1Y3, 0.0).status == "pass"
+
+
+def test_h07_induced_gravity_bounds_values_and_scoring() -> None:
+    # Planck 2018 VI (H_0 = 67.36 km/s/Mpc, Omega_Lambda = 0.6847): rho_Lambda = 2.5152e-47 GeV^4.
+    assert math.isclose(RHO_VAC_OBS_GEV4, 2.5152e-47, rel_tol=1e-4)
+    assert math.isclose(VACUUM_ENERGY.limit_value, RHO_VAC_OBS_GEV4, rel_tol=1e-12)
+    assert math.isclose(INDUCED_G_SIGN.limit_value, 1.0, rel_tol=1e-12)
+
+    assert evaluate_lower_bound("H07-induced-gravity", INDUCED_G_SIGN, 1.0).status == "pass"
+    assert evaluate_lower_bound("H07-induced-gravity", INDUCED_G_SIGN, -1.0).status == "fail"
+    assert evaluate_upper_bound("H07-induced-gravity", VACUUM_ENERGY, 3.1e78).status == "fail"
+
+    # Zero upper bound (GW_EXTRA_POLARIZATIONS) must score cleanly without division by zero.
+    assert GW_EXTRA_POLARIZATIONS.limit_value == 0.0
+    extra_pass = evaluate_upper_bound("H04-spin2-gr", GW_EXTRA_POLARIZATIONS, 0.0)
+    assert extra_pass.status == "pass"
+    assert extra_pass.ratio == 0.0
+    extra_fail = evaluate_upper_bound("H07-lattice-spin2-tuned", GW_EXTRA_POLARIZATIONS, 3.0)
+    assert extra_fail.status == "fail"
+    assert extra_fail.ratio is not None and math.isinf(extra_fail.ratio)

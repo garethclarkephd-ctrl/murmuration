@@ -124,13 +124,14 @@ def test_smg_gap_and_yukawa_mirror_oblique_s() -> None:
 
     s_mirror = evaluate_yukawa_mirror_oblique_s(n_doublets=12)
     assert math.isclose(s_mirror, 12.0 / (6.0 * math.pi), rel_tol=1e-12)
-    assert s_mirror > 0.18
+    assert s_mirror > 0.23
 
     # One generation is N_c = 3 quark doublets plus one lepton doublet, so 12 doublets is three.
+    # It sits marginally below the PDG 2024 free-U 2-sigma bound (0.23), while three generations fail by 2.77x.
     assert MIRROR_DOUBLETS_PER_GENERATION == 4
     s_one = evaluate_yukawa_mirror_oblique_s(n_doublets=MIRROR_DOUBLETS_PER_GENERATION)
     assert math.isclose(3.0 * s_one, s_mirror, rel_tol=1e-12)
-    assert s_one > 0.18
+    assert s_one < 0.23
 
 
 def test_standard_model_u1y_cubic_anomaly_cancels() -> None:

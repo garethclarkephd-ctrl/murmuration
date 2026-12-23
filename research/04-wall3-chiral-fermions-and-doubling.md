@@ -48,9 +48,10 @@ gapping the mirror sector at the ultraviolet cutoff without breaking electroweak
 acquire mass through standard Yukawa couplings to the Higgs condensate, each degenerate chiral doublet contributes
 $\Delta S \approx 1 / (6\pi)$ to the Peskin-Takeuchi oblique parameter. One mirror generation has $4$ doublets (three
 quark colours plus one lepton doublet), so mirroring all three Standard Model generations ($12$ doublets) yields
-$\Delta S = 12 / (6\pi) \approx 0.6366$, violating the PDG $2\sigma$ bound `EW_OBLIQUE_S` ($\Delta S \le 0.18$) by a
-factor of $3.54$. A single mirror generation gives $4 / (6\pi) \approx 0.2122$ and still exceeds the bound, by a factor
-of $1.18$. `H06-yukawa-mirror` also fails `Z_POLE_N_NU` if each mirror generation is assumed to contain a light neutrino.
+$\Delta S = 12 / (6\pi) \approx 0.6366$, violating the PDG 2024 free-$U$ $2\sigma$ bound `EW_OBLIQUE_S` ($\Delta S \le 0.23$)
+by a factor of $2.77$. A single mirror generation gives $4 / (6\pi) \approx 0.2122$ (marginally below $0.23$).
+`H06-yukawa-mirror` also fails `Z_POLE_N_NU` ($\le 0.0111$, PDG 2024 / Janot & Jadach 2020) if each mirror generation is
+assumed to contain a light neutrino.
 
 Symmetric Mass Generation (SMG), introduced by Fidkowski and Kitaev (2010) for $N_f = 8$ Majorana modes and extended
 to $16$-Weyl anomaly-free Standard Model generations by Wang and You (2022), uses strong multi-fermion interactions
