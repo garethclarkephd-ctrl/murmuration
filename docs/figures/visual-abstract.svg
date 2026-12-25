@@ -71,7 +71,7 @@
   <line x1="453.8" y1="377" x2="456.8" y2="391" stroke="#B91C1C" stroke-width="1"/>
   <line x1="459.8" y1="377" x2="462.8" y2="391" stroke="#B91C1C" stroke-width="1"/>
   <text x="238.0" y="388" text-anchor="start" class="t-mono" font-size="8.8" font-weight="700" fill="#FFFFFF">10^125.1× (Λ_vac)</text>
-  <rect x="565" y="92" width="503" height="372" rx="8" fill="#FFFFFF" stroke="#D8D6CE" stroke-width="1"/><text x="579" y="114" class="t-sans" font-size="12" font-weight="700" fill="#18222F">B. Wall 4 (H13) no-laundering lattice (13 candidates)</text><text x="1054" y="114" text-anchor="end" class="t-mono" font-size="10" fill="#596575">worst status wins</text>
+  <rect x="565" y="92" width="503" height="372" rx="8" fill="#FFFFFF" stroke="#D8D6CE" stroke-width="1"/><text x="579" y="114" class="t-sans" font-size="12" font-weight="700" fill="#18222F">B. Wall 4 (H13) joint scorecard (13 candidates)</text><text x="1054" y="114" text-anchor="end" class="t-mono" font-size="10" fill="#596575">worst status wins</text>
   <text x="768" y="134" text-anchor="middle" class="t-sans" font-size="10.2" font-weight="700" fill="#18222F">Wall 1</text>
   <text x="848" y="134" text-anchor="middle" class="t-sans" font-size="10.2" font-weight="700" fill="#18222F">Wall 2</text>
   <text x="928" y="134" text-anchor="middle" class="t-sans" font-size="10.2" font-weight="700" fill="#18222F">Wall 3</text>
